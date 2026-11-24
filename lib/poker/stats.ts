@@ -20,14 +20,32 @@ export interface StatLine extends Record<StatKey, number> {
   showdownWin: number; // share of showdowns won
 }
 
-interface Counters {
+/** Raw counts behind a StatLine. Add them up across games, then turn them into rates with lineOf(). */
+export interface Counters {
   hands: number; vpip: number; pfr: number;
   bets: number; calls: number; folds: number; facedBet: number;
   showdowns: number; showdownWins: number;
 }
 
-const blank = (): Counters => ({ hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, showdowns: 0, showdownWins: 0 });
+export const blankCounters = (): Counters => ({ hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, folds: 0, facedBet: 0, showdowns: 0, showdownWins: 0 });
+const blank = blankCounters;
 const rate = (a: number, b: number) => (b > 0 ? a / b : 0);
+
+export function addCounters(into: Counters, from: Counters): void {
+  for (const k of Object.keys(into) as (keyof Counters)[]) into[k] += from[k];
+}
+
+export function lineOf(c: Counters): StatLine {
+  return {
+    hands: c.hands,
+    vpip: rate(c.vpip, c.hands),
+    pfr: rate(c.pfr, c.hands),
+    aggression: rate(c.bets, c.bets + c.calls + c.folds),
+    foldToBet: rate(c.folds, c.facedBet),
+    showdowns: c.showdowns,
+    showdownWin: rate(c.showdownWins, c.showdowns),
+  };
+}
 
 export class StatsBook {
   private c: Counters[];
@@ -70,15 +88,10 @@ export class StatsBook {
   }
 
   line(seat: number): StatLine {
-    const c = this.c[seat];
-    return {
-      hands: c.hands,
-      vpip: rate(c.vpip, c.hands),
-      pfr: rate(c.pfr, c.hands),
-      aggression: rate(c.bets, c.bets + c.calls + c.folds),
-      foldToBet: rate(c.folds, c.facedBet),
-      showdowns: c.showdowns,
-      showdownWin: rate(c.showdownWins, c.showdowns),
-    };
+    return lineOf(this.c[seat]);
+  }
+
+  counters(seat: number): Counters {
+    return { ...this.c[seat] };
   }
 }

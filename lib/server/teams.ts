@@ -1,0 +1,65 @@
+import { randomInt, randomUUID } from "node:crypto";
+import { pairs, redis } from "./store";
+
+export interface Team {
+  id: string;
+  name: string;
+  members: string[];
+  code: string;   // join code, shown to the team on a slip of paper
+  color: string;  // robot face color
+  createdAt: number;
+}
+
+const TEAMS = "pbs:teams"; // hash: id -> Team JSON
+const CODES = "pbs:codes"; // hash: code -> id
+
+/** No 0/O or 1/I/L, so a code read off paper can't be mistyped. */
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const CODE_LENGTH = 6;
+export const MAX_NAME = 40;
+export const MAX_MEMBERS = 3;
+
+/** One color per team, so the room can follow its bot on the projector. */
+const COLORS = ["#ffc93c", "#ff5a36", "#8b7cf6", "#31c48d", "#ff8fb1", "#5fb4ff", "#ffa94d", "#2ec4b6", "#c77dff", "#9aa1b9", "#f4a261", "#90be6d"];
+
+export async function listTeams(): Promise<Team[]> {
+  const [raw] = await redis(["HGETALL", TEAMS]);
+  return [...pairs(raw).values()].map((j) => JSON.parse(j) as Team).sort((a, b) => a.createdAt - b.createdAt);
+}
+
+export async function getTeam(id: string): Promise<Team | null> {
+  const [raw] = await redis(["HGET", TEAMS, id]);
+  return raw ? (JSON.parse(String(raw)) as Team) : null;
+}
+
+export async function teamByCode(code: string): Promise<Team | null> {
+  const clean = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (clean.length !== CODE_LENGTH) return null;
+  const [id] = await redis(["HGET", CODES, clean]);
+  return id ? getTeam(String(id)) : null;
+}
+
+export async function addTeam(name: string, members: string[]): Promise<Team> {
+  const existing = await listTeams();
+  const taken = new Set(existing.map((t) => t.code));
+  let code = "";
+  do code = Array.from({ length: CODE_LENGTH }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("");
+  while (taken.has(code));
+  const team: Team = {
+    id: randomUUID().slice(0, 8),
+    name: name.trim().slice(0, MAX_NAME),
+    members: members.map((m) => m.trim().slice(0, MAX_NAME)).filter(Boolean).slice(0, MAX_MEMBERS),
+    code,
+    color: COLORS[existing.length % COLORS.length],
+    createdAt: Date.now(),
+  };
+  await redis(["HSET", TEAMS, team.id, JSON.stringify(team)], ["HSET", CODES, code, team.id]);
+  return team;
+}
+
+export async function removeTeam(id: string): Promise<boolean> {
+  const team = await getTeam(id);
+  if (!team) return false;
+  await redis(["HDEL", TEAMS, id], ["HDEL", CODES, team.code]);
+  return true;
+}

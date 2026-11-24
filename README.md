@@ -17,6 +17,20 @@ npm run structure  # compares ante and blind structures against a fold-everythin
 npm run check      # tsc + lint + tests, run before every commit
 ```
 
+## Pages
+
+- `/` join code login (logged-in teams go straight to `/build`)
+- `/build` the builder, test runs, coach notes and hand replays
+- `/gm` roster and join codes for game masters (dev key: `gm`)
+
+## Environment (production)
+
+| Variable | What |
+| --- | --- |
+| `SESSION_SECRET` | Signs team login cookies. Any long random string |
+| `GM_KEY` | The game master key for `/gm` |
+| `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `_TOKEN`) | Upstash Redis, set by Vercel's integration. Without it, state lives in memory: fine on one laptop, lost on restart |
+
 ## Where things live
 
 | Path | Concern |
@@ -24,7 +38,11 @@ npm run check      # tsc + lint + tests, run before every commit
 | `lib/poker/` | The engine. Cards, seeded RNG, hand evaluator, hand strength, betting rules (`hand.ts`), side pots (`pots.ts`), stats, tournaments. Pure TypeScript, no DOM, so it runs in Web Workers and Node |
 | `lib/poker/blinds.ts` | Starting stack and blind schedule. Change these to make games longer or shorter |
 | `lib/bot/` | `ConfigBot` (`configBot.ts`), the config format and validation (`config.ts`), if/then rules, range helpers, the 4 house bots |
-| `lib/sim/` | A series of tournaments with seats shuffled each game: test runs, scrimmages and the final |
+| `lib/sim/` | A series of tournaments with seats shuffled each game (`series.ts`), game counts (`formats.ts`), a team's test run and coach notes, and the Web Worker that runs tests in the browser |
+| `lib/server/` | The only place state is stored (`store.ts`), teams and join codes, config versions, login cookies and the GM key. Client code only does `import type` from here |
+| `lib/client/` | Fetch helper, config save/teammate sync hook, test-run hook |
+| `content/settings.ts` | The "?" text for every setting. Keep it in step with `configBot.ts` |
+| `components/builder/`, `components/test/` | The builder and the test results, one piece per file |
 | `scripts/` | `sim`, `balance`, and `gen-preflop` (regenerates `lib/bot/preflopEquity.ts`) |
 | `test/` | `node:test` suites, run with `tsx` |
 | `app/`, `components/` | Next.js UI. Theme tokens at the top of `app/globals.css` |

@@ -55,4 +55,26 @@ a:hover { color: var(--ink); }
 }
 .btn:active { transform: translate(2px, 2px); box-shadow: none; }
 .btn-primary { background: var(--blue); color: var(--paper); box-shadow: 4px 4px 0 var(--ink); }
-.btn:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px; }
+.btn-small { min-height: 36px; padding: 4px 12px; font-size: 14px; border-width: 2px; border-radius: 10px; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px; }
+
+.input, .select {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 16px var(--font-body), sans-serif;
+}
+.select { padding-right: 8px; }
+.label { font-weight: 700; font-size: 14px; }
+.muted { color: var(--muted); }
+.error { color: #b3261e; font-weight: 700; } /* 6.5:1 on white */
+.page { max-width: 1232px; margin: 0 auto; padding: 24px 16px; display: grid; gap: 22px; }
+
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+}

@@ -23,17 +23,27 @@ export function topHands(share: number): string[] {
   return out;
 }
 
-/** Build ranges from [raise share, call share] per seat: the top hands raise, the next band calls. */
+/** One seat's range: the top `raise` share of combos raise, the next `call` share calls. */
+export function seatRange(raise: number, call: number): Record<string, Paint> {
+  const raiseHands = new Set(topHands(raise));
+  const range: Record<string, Paint> = {};
+  for (const h of topHands(raise + call)) range[h] = raiseHands.has(h) ? "raise" : "call";
+  return range;
+}
+
+/** Build ranges from [raise share, call share] per seat. */
 export function rangesFrom(spec: Record<SeatGroup, [raise: number, call: number]>): Ranges {
   const ranges = {} as Ranges;
-  for (const seat of SEAT_GROUPS) {
-    const [raise, call] = spec[seat];
-    const raiseHands = new Set(topHands(raise));
-    ranges[seat] = {};
-    for (const h of topHands(raise + call)) ranges[seat][h] = raiseHands.has(h) ? "raise" : "call";
-  }
+  for (const seat of SEAT_GROUPS) ranges[seat] = seatRange(...spec[seat]);
   return ranges;
 }
+
+/** Quick fills for one seat in the builder. */
+export const RANGE_PRESETS: { name: string; raise: number; call: number }[] = [
+  { name: "Tight", raise: 0.08, call: 0.04 },
+  { name: "Medium", raise: 0.15, call: 0.1 },
+  { name: "Loose", raise: 0.25, call: 0.2 },
+];
 
 /** Share of all combos a seat plays (raise or call). */
 export function playShare(range: Record<string, Paint>): number {

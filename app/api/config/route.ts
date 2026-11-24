@@ -1,0 +1,21 @@
+import { parseConfig } from "@/lib/bot/config";
+import { currentTeam } from "@/lib/server/auth";
+import { latestMeta, saveConfig } from "@/lib/server/configs";
+
+// GET: latest version number and time (cheap, polled to spot a teammate's save).
+// POST { config }: validate and save a new version.
+
+export async function GET() {
+  const team = await currentTeam();
+  if (!team) return Response.json({ error: "not logged in" }, { status: 401 });
+  return Response.json({ latest: await latestMeta(team.id) }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function POST(req: Request) {
+  const team = await currentTeam();
+  if (!team) return Response.json({ error: "not logged in" }, { status: 401 });
+  const body = (await req.json().catch(() => null)) as { config?: unknown } | null;
+  const { config, errors } = parseConfig(body?.config);
+  if (errors.length) return Response.json({ error: "That config has problems.", errors }, { status: 400 });
+  return Response.json({ saved: await saveConfig(team.id, config) });
+}

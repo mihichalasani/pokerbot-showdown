@@ -39,7 +39,7 @@ function preflop(cfg: BotConfig, s: Settings, v: View): Decision {
   const label = handLabel(v.hole);
   const paint = cfg.ranges[v.position]?.[label];
   const where = v.position === "blinds" ? "in the blinds" : `from the ${v.position} seat`;
-  const inRange = paint ? `${label} is a ${paint === "raise" ? "Raise" : "Call"} hand ${where}` : `${label} isn't in your range ${where}`;
+  const inRange = paint ? `${label} is a ${paint === "raise" ? "Raise" : "Call"} hand ${where}` : `${label} isn't in its range ${where}`;
 
   const bigBlinds = (v.stack + v.streetBet) / v.bb;
   if (s.shortStackBB > 0 && bigBlinds < s.shortStackBB) {
@@ -68,12 +68,12 @@ function postflop(s: Settings, v: View, strength: number, roll: number): Decisio
     const bet = raise(Math.max(v.bb, s.betSize * v.pot));
     if (strength >= s.callThreshold) {
       return roll < agg
-        ? decide(v, bet, `${str} is above your ${thr} and the ${pct(agg)} ${street} aggression roll hit`)
-        : decide(v, CHECK, `${str} is above your ${thr}, but the ${pct(agg)} aggression roll missed`);
+        ? decide(v, bet, `${str} is above its ${thr} and the ${pct(agg)} ${street} aggression roll hit`)
+        : decide(v, CHECK, `${str} is above its ${thr}, but the ${pct(agg)} aggression roll missed`);
     }
     return roll < s.bluff
-      ? decide(v, bet, `bluff! ${str} is below your ${thr}, but the ${pct(s.bluff)} bluff roll hit`)
-      : decide(v, CHECK, `${str} is below your ${thr}`);
+      ? decide(v, bet, `bluff! ${str} is below its ${thr}, but the ${pct(s.bluff)} bluff roll hit`)
+      : decide(v, CHECK, `${str} is below its ${thr}`);
   }
 
   const potOdds = v.legal.toCall / (v.pot + v.legal.toCall);
@@ -82,10 +82,10 @@ function postflop(s: Settings, v: View, strength: number, roll: number): Decisio
     if (strength >= STRONG_HAND && roll < agg) {
       return decide(v, reraise, `${str} is strong (${pct(STRONG_HAND)}+) and the ${pct(agg)} aggression roll hit`);
     }
-    return decide(v, CALL, `${str} beat your ${thr} and the ${pct(potOdds)} the pot odds needed`);
+    return decide(v, CALL, `${str} beat its ${thr} and the ${pct(potOdds)} the pot odds needed`);
   }
   if (roll < s.bluff) return decide(v, reraise, `bluff! ${str} is weak, but the ${pct(s.bluff)} bluff roll hit`);
-  const miss = strength < s.callThreshold ? `below your ${thr}` : `below the ${pct(potOdds)} the pot odds needed`;
+  const miss = strength < s.callThreshold ? `below its ${thr}` : `below the ${pct(potOdds)} the pot odds needed`;
   return decide(v, FOLD, `${str} is ${miss}`);
 }
 

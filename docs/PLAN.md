@@ -17,6 +17,14 @@ Draft, Nov 24 2026. Builds on the original [Poker Tech Dev Plan](https://app.not
 - **Antes don't fix it** (`npm run structure`, 600 games per field). The engine supports antes now (off by default). With antes of 10%, 20% or even 50% of the big blind, from level 4 or from the start, and with faster blinds, the fold-everything bot still finishes #1 in both test fields. Antes and blinds cost everyone, and the bots that play hands still knock each other out faster than the antes drain the folder.
 - **Teams would find it on their own.** In a test run against the house bots, the fold-everything bot already gets the best average finish (2.35, vs 2.47 for a solid config and 2.71 for the starter), so tuning toward "fold more" looks like progress. It doesn't wear off when copied either: with 4 copies in an 8-bot field, the copies take 1st through 4th. Under average finish, the final could end up as bots folding on the projector.
 
+**M2 (builder + tests) done Nov 24.** Checked end to end in the browser:
+
+- `/gm` adds teams and shows join codes (with a print view for code slips) and who has saved.
+- A team logs in with its code, paints the range grid (click or drag, Raise/Call/Fold, quick fills, copy a seat), moves the sliders, writes if/then rules, and saves. Every save is a version.
+- If a teammate saves on another laptop, a banner offers to load their version within 15 seconds.
+- "Run 100 games" saves first, then plays in a Web Worker in about a second: win rate as the headline, stat tiles, finish places, coach notes, a sample game's chip chart, its worst hands, and a replay of any hand with every bot's reasons.
+- Left for later: lesson gating (M4, with the lessons), the visual table replay (M3, shared with the projector), phases and the lock (M3).
+
 ## Decisions so far
 
 | Question | Decision | Why |
@@ -157,7 +165,7 @@ Working backward from the week of Dec 7. If you're away over Thanksgiving, M1 sl
 | --- | --- | --- |
 | Tue Nov 24 | Plan and UI direction | done: this doc, Robot Card Club picked |
 | ~~Wed Nov 25 to Sun Nov 29~~ Tue Nov 24 | **M1 Engine + ConfigBot** | done: sim CLI, fuzz test, performance measured, first balance check run |
-| Mon Nov 30 to Tue Dec 1 | **M2 Builder + tests** | a team logs in, paints the grid, moves sliders, runs a test and sees stats and coach notes |
+| ~~Mon Nov 30 to Tue Dec 1~~ Tue Nov 24 | **M2 Builder + tests** | done: a team logs in, paints the grid, moves sliders, runs a test and sees stats and coach notes |
 | Wed Dec 2 to Thu Dec 3 | **M3 Show** | `/gm`, phases, lock, scrimmage, final and `/screen` playback all work end to end with fake teams |
 | Wed Dec 2 to Fri Dec 4 | **M4 Content** | 8 lessons, help text, coach notes (drafted with Claude, alongside M3) |
 | Fri Dec 4 or Sat Dec 5 | **Dry run** with 3-4 people | lesson and build timing, difficulty and final length tuned |

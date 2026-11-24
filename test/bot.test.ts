@@ -67,7 +67,7 @@ test("postflop: weak hands fold to a bet, strong hands raise when aggression is 
   const passive = withSettings({ bluff: 0, aggression: { flop: 1, turn: 1, river: 1 } });
   const weak = decideFor(passive, setup("7c 6d"));
   assert.equal(weak.action.type, "fold");
-  assert.match(weak.reason!.text, /hand strength \d+% is below your call threshold/);
+  assert.match(weak.reason!.text, /hand strength \d+% is below its call threshold/);
   const strong = decideFor(passive, setup("Kd Kh"));
   assert.equal(strong.action.type, "raise");
   assert.match(strong.reason!.text, /is strong/);

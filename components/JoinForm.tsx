@@ -1,0 +1,42 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { api } from "@/lib/client/api";
+
+/** Join code login. The code is on the slip each team gets at the door. */
+export function JoinForm() {
+  const router = useRouter();
+  const [code, setCode] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await api("/api/login", { method: "POST", json: { code } });
+      router.push("/build");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't log in");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} style={{ display: "grid", gap: 10, justifyItems: "start" }}>
+      <label className="label" htmlFor="code">Your team&apos;s join code</label>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        <input
+          id="code" className="input" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
+          autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={8} placeholder="ABC123"
+          style={{ width: 170, fontSize: 22, fontWeight: 700, letterSpacing: "0.12em" }}
+          aria-describedby={error ? "code-error" : undefined}
+        />
+        <button className="btn btn-primary" disabled={busy || code.trim().length < 6}>{busy ? "Joining..." : "Join"}</button>
+      </div>
+      {error && <p id="code-error" role="alert" className="error" style={{ margin: 0 }}>{error}</p>}
+    </form>
+  );
+}

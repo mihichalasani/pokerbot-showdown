@@ -38,7 +38,8 @@ export interface SeriesOptions {
   scoring?: Scoring;
   /** Try a different stack or blind structure. Default: lib/poker/blinds.ts. */
   structure?: Structure;
-  onGame?: (game: number, places: number[]) => void;
+  /** After each game. places[i] is contender i's place; seats[seat] is the contender in that seat. */
+  onGame?: (game: number, places: number[], result: TournamentResult, seats: number[]) => void;
 }
 
 export interface SeriesResult {
@@ -62,7 +63,7 @@ export function runSeries(contenders: Contender[], opts: SeriesOptions): SeriesR
     const byContender = new Array(n).fill(0);
     seats.forEach((c, seat) => { byContender[c] = result.places[seat]; places[c].push(result.places[seat]); });
     if (opts.featured && g === 0) featured = { ...result, seats };
-    opts.onGame?.(g, byContender);
+    opts.onGame?.(g, byContender, result, seats);
   }
 
   const standings = contenders.map((c, i) => ({

@@ -1,0 +1,94 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { SampleGame } from "@/components/test/SampleGame";
+import { TestPanel } from "@/components/test/TestPanel";
+import { TestResults } from "@/components/test/TestResults";
+import { TopBar } from "@/components/TopBar";
+import type { HouseBot } from "@/lib/bot/house";
+import { api } from "@/lib/client/api";
+import { useConfigSync } from "@/lib/client/useConfigSync";
+import { useTestRun } from "@/lib/client/useTestRun";
+import type { ConfigVersion } from "@/lib/server/configs";
+import { PostflopPanel } from "./PostflopPanel";
+import { RangePanel } from "./RangePanel";
+import { RulesEditor } from "./RulesEditor";
+
+export interface TeamInfo { id: string; name: string; members: string[]; color: string }
+const time = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+/** The team's workspace: edit the bot on the left, test it on the right, replays below. */
+export function Builder({ team, initial }: { team: TeamInfo; initial: ConfigVersion | null }) {
+  const router = useRouter();
+  const sync = useConfigSync(initial);
+  const test = useTestRun();
+  const [opponents, setOpponents] = useState<HouseBot["id"][]>(["tight", "loose", "maniac", "station"]);
+  const { config, update } = sync;
+
+  async function runTest() {
+    if (sync.dirty || !sync.saved) await sync.save(); // the test runs on this laptop either way
+    test.run({ config, opponents, color: team.color });
+  }
+  async function logOut() {
+    await api("/api/login", { method: "DELETE" });
+    router.push("/");
+  }
+
+  const status = sync.saving ? "Saving..." : sync.dirty ? "Unsaved changes" : sync.saved ? `Saved v${sync.saved.v} at ${time(sync.saved.savedAt)}` : "Not saved yet";
+  return (
+    <main className="page">
+      <TopBar team={team}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+          <span role="status" style={{ fontSize: 14, fontWeight: 700 }}>{status}</span>
+          <button type="button" className="btn btn-primary btn-small" onClick={() => void sync.save()} disabled={sync.saving || (!sync.dirty && !!sync.saved)}>Save</button>
+          <button type="button" className="btn btn-small" onClick={() => void logOut()}>Log out</button>
+        </div>
+      </TopBar>
+      {sync.error && <p role="alert" className="error" style={{ margin: 0 }}>{sync.error}</p>}
+      {sync.remote && (
+        <div role="alert" className="panel" style={{ padding: "12px 16px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, background: "#fff3cf" }}>
+          <span>Your teammate saved <strong>v{sync.remote.v}</strong> at {time(sync.remote.savedAt)}.{sync.dirty ? " Loading it replaces your unsaved changes." : ""}</span>
+          <button type="button" className="btn btn-small btn-primary" onClick={() => void sync.loadRemote()}>Load v{sync.remote.v}</button>
+          <button type="button" className="btn btn-small" onClick={sync.ignoreRemote}>Keep mine</button>
+        </div>
+      )}
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 22, alignItems: "flex-start" }}>
+        <section className="panel" aria-labelledby="bot-h" style={{ flex: "999 1 640px", minWidth: 0, padding: 22, display: "grid", gap: 20 }}>
+          <div>
+            <h2 id="bot-h" style={{ fontSize: 28 }}>Teach your bot</h2>
+            <p className="muted" style={{ margin: "4px 0 0" }}>Which hands it plays, and how bold it is after the flop.</p>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 26 }}>
+            <div style={{ flex: "1 1 380px", minWidth: 0 }}>
+              <RangePanel
+                ranges={config.ranges}
+                onPaint={(seat, hand, paint) => update((c) => {
+                  const next = { ...c.ranges[seat] };
+                  if (paint === "fold") delete next[hand];
+                  else next[hand] = paint;
+                  return { ...c, ranges: { ...c.ranges, [seat]: next } };
+                })}
+                onSetRange={(seat, range) => update((c) => ({ ...c, ranges: { ...c.ranges, [seat]: range } }))}
+              />
+            </div>
+            <div style={{ flex: "1 1 280px", minWidth: 0 }}>
+              <PostflopPanel config={config} update={update} />
+            </div>
+          </div>
+          <RulesEditor rules={config.rules} onChange={(rules) => update((c) => ({ ...c, rules }))} />
+        </section>
+
+        <aside style={{ flex: "1 1 340px", minWidth: 0, display: "grid", gap: 22 }}>
+          <section className="panel" style={{ padding: 20, display: "grid", gap: 16 }}>
+            <TestPanel opponents={opponents} setOpponents={setOpponents} onRun={() => void runTest()} running={test.running} done={test.done} total={test.total} error={test.error} />
+            {test.result && <TestResults r={test.result} />}
+          </section>
+        </aside>
+      </div>
+
+      {test.result && <SampleGame key={test.result.sample.logs.length + ":" + test.result.wins} s={test.result.sample} />}
+    </main>
+  );
+}
