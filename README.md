@@ -1,0 +1,38 @@
+# Pokerbot Showdown
+
+A no-code poker bot tournament for a KTP Tech Dev event (week of Dec 7, 2026). Teams of 2 tune one shared
+bot engine through the site, test it against house bots, then every bot plays a ranked final on the projector.
+
+Plan, decisions and schedule: [docs/PLAN.md](docs/PLAN.md)
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test           # engine, bot and tournament tests, including a 20,000-hand fuzz test
+npm run sim        # house bots play 200 games: standings, hands per game, speed vs budget
+npm run balance    # hunts for configs that are too good (about 45 s)
+npm run structure  # compares ante and blind structures against a fold-everything bot (about 80 s)
+npm run check      # tsc + lint + tests, run before every commit
+```
+
+## Where things live
+
+| Path | Concern |
+| --- | --- |
+| `lib/poker/` | The engine. Cards, seeded RNG, hand evaluator, hand strength, betting rules (`hand.ts`), side pots (`pots.ts`), stats, tournaments. Pure TypeScript, no DOM, so it runs in Web Workers and Node |
+| `lib/poker/blinds.ts` | Starting stack and blind schedule. Change these to make games longer or shorter |
+| `lib/bot/` | `ConfigBot` (`configBot.ts`), the config format and validation (`config.ts`), if/then rules, range helpers, the 4 house bots |
+| `lib/sim/` | A series of tournaments with seats shuffled each game: test runs, scrimmages and the final |
+| `scripts/` | `sim`, `balance`, and `gen-preflop` (regenerates `lib/bot/preflopEquity.ts`) |
+| `test/` | `node:test` suites, run with `tsx` |
+| `app/`, `components/` | Next.js UI. Theme tokens at the top of `app/globals.css` |
+
+## Rules for changes
+
+- **Same seed in, same result out.** Anything random takes an `Rng` from `lib/poker/rng.ts`, never `Math.random`.
+- **The engine never trusts a bot.** `runTournament` passes every action through `normalize()`, and a bot that throws just folds.
+- **Every bot action has a reason** in plain words. Replays and the projector show it.
+- Keep files small and single purpose. Name constants at the top of the module and comment the why.
+- No em dashes in copy or docs.

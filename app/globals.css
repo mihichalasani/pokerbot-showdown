@@ -1,0 +1,58 @@
+/* Robot Card Club theme. Thick ink outlines, hard shadows, KTP blue.
+   Re-theming is a token change here. Mockups: docs/PLAN.md, "Look". */
+:root {
+  --ink: #16162b;
+  --paper: #ffffff;
+  --sky: #e8edff;     /* page ground */
+  --dot: #c3cdf2;     /* page dot grid */
+  --blue: #234b89;    /* KTP blue, sampled from the chapter logo */
+  --tomato: #ff5a36;  /* raise */
+  --sun: #ffc93c;     /* call, highlights */
+  --mint: #31c48d;    /* table felt */
+  --fold: #f1f3fa;
+  --muted: #4a4f6e;   /* secondary text on white, 8:1 */
+  --heart: #d7263d;   /* red suits */
+
+  --line: 3px solid var(--ink);
+  --shadow: 6px 6px 0 var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --radius: 20px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: var(--font-body), system-ui, sans-serif;
+  color: var(--ink);
+  background-color: var(--sky);
+  background-image: radial-gradient(var(--dot) 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+  line-height: 1.5;
+}
+
+h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; font-weight: 800; margin: 0; }
+a { color: var(--blue); }
+a:hover { color: var(--ink); }
+
+/* Shared building blocks. Components add their own layout. */
+.panel {
+  background: var(--paper);
+  border: var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.btn {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 15px var(--font-body), sans-serif;
+  cursor: pointer;
+}
+.btn:active { transform: translate(2px, 2px); box-shadow: none; }
+.btn-primary { background: var(--blue); color: var(--paper); box-shadow: 4px 4px 0 var(--ink); }
+.btn:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px; }
