@@ -25,6 +25,16 @@ Draft, Nov 24 2026. Builds on the original [Poker Tech Dev Plan](https://app.not
 - "Run 100 games" saves first, then plays in a Web Worker in about a second: win rate as the headline, stat tiles, finish places, coach notes, a sample game's chip chart, its worst hands, and a replay of any hand with every bot's reasons.
 - Left for later: lesson gating (M4, with the lessons), the visual table replay (M3, shared with the projector), phases and the lock (M3).
 
+**M3 (the show) done Nov 24.** Run end to end in the browser with 8 seeded teams (`npm run seed`):
+
+- `/gm` moves the event through Setup, Lessons, Build (with a clock), Locked, The final and Results. +5 min reopens building after the lock; Reset clears the clock, scrimmages and the final but keeps teams.
+- The server refuses saves once locked (423), whether the clock ran out or the GM locked early. The builder shows the clock, freezes when locked, and shows the team's last scrimmage place.
+- Scrimmages (200 games, split across workers, about 2 s) run from `/gm` or by themselves on `/screen` every 15 minutes of build time.
+- The final runs 2,000 games across workers in about 3 s, then replays the game whose length is closest to the median (game 1 was 155 hands; the typical one was 79) and uploads it. The same seed reproduced the same standings.
+- `/screen` plays the featured game on the table with every card, bet and reason, fitted to a target length (18 minutes by default, changeable on screen), while the leaderboard counts up to 2,000 games. Space pauses, arrows jump hands, 1/2/4 set the speed. Then a podium.
+- Not checked live: the automatic 15-minute scrimmage (its timing logic is unit tested), and the confirm dialogs on Lock and Reset (the same actions were sent through the API).
+- Still to do: two tables for more than 10 teams (cut list item 2), lessons and lesson gating (M4).
+
 ## Decisions so far
 
 | Question | Decision | Why |
@@ -166,7 +176,7 @@ Working backward from the week of Dec 7. If you're away over Thanksgiving, M1 sl
 | Tue Nov 24 | Plan and UI direction | done: this doc, Robot Card Club picked |
 | ~~Wed Nov 25 to Sun Nov 29~~ Tue Nov 24 | **M1 Engine + ConfigBot** | done: sim CLI, fuzz test, performance measured, first balance check run |
 | ~~Mon Nov 30 to Tue Dec 1~~ Tue Nov 24 | **M2 Builder + tests** | done: a team logs in, paints the grid, moves sliders, runs a test and sees stats and coach notes |
-| Wed Dec 2 to Thu Dec 3 | **M3 Show** | `/gm`, phases, lock, scrimmage, final and `/screen` playback all work end to end with fake teams |
+| ~~Wed Dec 2 to Thu Dec 3~~ Tue Nov 24 | **M3 Show** | done: `/gm`, phases, lock, scrimmage, final and `/screen` playback all work end to end with fake teams |
 | Wed Dec 2 to Fri Dec 4 | **M4 Content** | 8 lessons, help text, coach notes (drafted with Claude, alongside M3) |
 | Fri Dec 4 or Sat Dec 5 | **Dry run** with 3-4 people | lesson and build timing, difficulty and final length tuned |
 | Sun Dec 6 to event day | Fixes and freeze | runbook written, laptop backup tested, deploy frozen the day before |

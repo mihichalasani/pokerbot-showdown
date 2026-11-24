@@ -1,6 +1,8 @@
 import { parseConfig } from "@/lib/bot/config";
 import { currentTeam } from "@/lib/server/auth";
 import { latestMeta, saveConfig } from "@/lib/server/configs";
+import { isLocked } from "@/lib/event";
+import { getEvent } from "@/lib/server/event";
 
 // GET: latest version number and time (cheap, polled to spot a teammate's save).
 // POST { config }: validate and save a new version.
@@ -14,6 +16,9 @@ export async function GET() {
 export async function POST(req: Request) {
   const team = await currentTeam();
   if (!team) return Response.json({ error: "not logged in" }, { status: 401 });
+  if (isLocked(await getEvent(), Date.now())) {
+    return Response.json({ error: "Bots are locked, so changes can't be saved. Watch the big screen!" }, { status: 423 });
+  }
   const body = (await req.json().catch(() => null)) as { config?: unknown } | null;
   const { config, errors } = parseConfig(body?.config);
   if (errors.length) return Response.json({ error: "That config has problems.", errors }, { status: 400 });

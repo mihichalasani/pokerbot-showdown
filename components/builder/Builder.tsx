@@ -9,8 +9,10 @@ import { TopBar } from "@/components/TopBar";
 import type { HouseBot } from "@/lib/bot/house";
 import { api } from "@/lib/client/api";
 import { useConfigSync } from "@/lib/client/useConfigSync";
+import { useEvent } from "@/lib/client/useEvent";
 import { useTestRun } from "@/lib/client/useTestRun";
 import type { ConfigVersion } from "@/lib/server/configs";
+import { ClockSticker, EventNotes } from "./EventStatus";
 import { PostflopPanel } from "./PostflopPanel";
 import { RangePanel } from "./RangePanel";
 import { RulesEditor } from "./RulesEditor";
@@ -24,10 +26,12 @@ export function Builder({ team, initial }: { team: TeamInfo; initial: ConfigVers
   const sync = useConfigSync(initial);
   const test = useTestRun();
   const [opponents, setOpponents] = useState<HouseBot["id"][]>(["tight", "loose", "maniac", "station"]);
+  const ev = useEvent(5000);
+  const locked = ev.phase === "locked" || ev.phase === "final" || ev.phase === "results";
   const { config, update } = sync;
 
   async function runTest() {
-    if (sync.dirty || !sync.saved) await sync.save(); // the test runs on this laptop either way
+    if (!locked && (sync.dirty || !sync.saved)) await sync.save(); // the test runs on this laptop either way
     test.run({ config, opponents, color: team.color });
   }
   async function logOut() {
@@ -40,8 +44,9 @@ export function Builder({ team, initial }: { team: TeamInfo; initial: ConfigVers
     <main className="page">
       <TopBar team={team}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+          <ClockSticker ev={ev} />
           <span role="status" style={{ fontSize: 14, fontWeight: 700 }}>{status}</span>
-          <button type="button" className="btn btn-primary btn-small" onClick={() => void sync.save()} disabled={sync.saving || (!sync.dirty && !!sync.saved)}>Save</button>
+          <button type="button" className="btn btn-primary btn-small" onClick={() => void sync.save()} disabled={locked || sync.saving || (!sync.dirty && !!sync.saved)}>Save</button>
           <button type="button" className="btn btn-small" onClick={() => void logOut()}>Log out</button>
         </div>
       </TopBar>
@@ -53,9 +58,10 @@ export function Builder({ team, initial }: { team: TeamInfo; initial: ConfigVers
           <button type="button" className="btn btn-small" onClick={sync.ignoreRemote}>Keep mine</button>
         </div>
       )}
+      <EventNotes ev={ev} teamId={team.id} />
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 22, alignItems: "flex-start" }}>
-        <section className="panel" aria-labelledby="bot-h" style={{ flex: "999 1 640px", minWidth: 0, padding: 22, display: "grid", gap: 20 }}>
+        <section className="panel" aria-labelledby="bot-h" inert={locked} style={{ flex: "999 1 640px", minWidth: 0, padding: 22, display: "grid", gap: 20, opacity: locked ? 0.6 : 1 }}>
           <div>
             <h2 id="bot-h" style={{ fontSize: 28 }}>Teach your bot</h2>
             <p className="muted" style={{ margin: "4px 0 0" }}>Which hands it plays, and how bold it is after the flop.</p>

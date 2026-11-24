@@ -4,7 +4,11 @@ import { type Card, RANKS } from "@/lib/poker/cards";
 const SUIT_GLYPHS = ["♣︎", "♦︎", "♥︎", "♠︎"];
 const SUIT_NAMES = ["clubs", "diamonds", "hearts", "spades"];
 const RANK_NAMES: Record<string, string> = { T: "10", J: "jack", Q: "queen", K: "king", A: "ace" };
-const SIZES = { sm: { w: 26, h: 34, font: 12, border: 2, radius: 5 }, md: { w: 40, h: 56, font: 18, border: 3, radius: 8 } };
+const SIZES = {
+  sm: { w: 26, h: 34, font: 12, border: 2, radius: 5 },
+  md: { w: 40, h: 56, font: 18, border: 3, radius: 8 },
+  lg: { w: 58, h: 80, font: 26, border: 3, radius: 10 },
+};
 
 export function PlayingCard({ card, size = "sm" }: { card: Card; size?: keyof typeof SIZES }) {
   const rank = RANKS[card >> 2];

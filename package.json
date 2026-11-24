@@ -11,6 +11,7 @@
     "sim": "tsx scripts/sim.ts",
     "balance": "tsx scripts/balance.ts",
     "structure": "tsx scripts/structure.ts",
+    "seed": "tsx scripts/seed-teams.ts",
     "gen:preflop": "tsx scripts/gen-preflop.ts",
     "check": "tsc --noEmit && eslint && npm test"
   },

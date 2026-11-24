@@ -14,6 +14,7 @@ npm test           # engine, bot and tournament tests, including a 20,000-hand f
 npm run sim        # house bots play 200 games: standings, hands per game, speed vs budget
 npm run balance    # hunts for configs that are too good (about 45 s)
 npm run structure  # compares ante and blind structures against a fold-everything bot (about 80 s)
+npm run seed -- --teams 8   # adds fake teams with saved bots to a running server (dry runs, load tests)
 npm run check      # tsc + lint + tests, run before every commit
 ```
 
@@ -21,7 +22,10 @@ npm run check      # tsc + lint + tests, run before every commit
 
 - `/` join code login (logged-in teams go straight to `/build`)
 - `/build` the builder, test runs, coach notes and hand replays
-- `/gm` roster and join codes for game masters (dev key: `gm`)
+- `/gm` the game master console: phases and build clock, lock, scrimmages, the final, roster and join codes (dev key: `gm`)
+- `/screen` the projector: welcome, build countdown with scrimmages every 15 minutes, lock, the final's playback, the podium (needs the GM key)
+
+To try the whole show locally: `npm run dev`, then `npm run seed -- --teams 8` to add fake teams with saved bots, then open `/gm` and `/screen` side by side.
 
 ## Environment (production)
 
@@ -43,6 +47,9 @@ npm run check      # tsc + lint + tests, run before every commit
 | `lib/client/` | Fetch helper, config save/teammate sync hook, test-run hook |
 | `content/settings.ts` | The "?" text for every setting. Keep it in step with `configBot.ts` |
 | `components/builder/`, `components/test/` | The builder and the test results, one piece per file |
+| `lib/event.ts` | Phases, the build clock, the lock and scrimmage timing, shared by server and browser |
+| `lib/sim/pool.ts`, `lib/client/usePool.ts` | Scrimmages and the final split across Web Workers (same result as one long run) |
+| `lib/replay/frames.ts`, `components/table/`, `components/screen/` | Hand logs turned into playback frames, the table, and the projector views |
 | `scripts/` | `sim`, `balance`, and `gen-preflop` (regenerates `lib/bot/preflopEquity.ts`) |
 | `test/` | `node:test` suites, run with `tsx` |
 | `app/`, `components/` | Next.js UI. Theme tokens at the top of `app/globals.css` |

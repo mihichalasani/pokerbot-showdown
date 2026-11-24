@@ -8,85 +8,54 @@ import type { Team } from "@/lib/server/teams";
 import { AddTeamForm } from "./AddTeamForm";
 
 type Row = Team & { latest: VersionMeta | null };
-const KEY_STORAGE = "pbs_gm_key";
-
-const readKey = () => { try { return sessionStorage.getItem(KEY_STORAGE) ?? ""; } catch { return ""; } };
-const keepKey = (k: string) => { try { sessionStorage.setItem(KEY_STORAGE, k); } catch { /* private mode: re-enter it */ } };
+type Data = { teams: Row[]; store: string };
+/** A real table seats 9-10; past that the featured table gets crowded (see docs/PLAN.md, team count). */
+const TABLE_SEATS = 10;
 
 /** Roster for game masters: add teams, hand out join codes, see who has saved. */
-export function GmRoster() {
-  const [key, setKey] = useState("");
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [store, setStore] = useState("");
+export function GmRoster({ headers }: { headers: Record<string, string> }) {
+  const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
-  const [opening, setOpening] = useState(false);
 
-  const fetchTeams = (k: string) => api<{ teams: Row[]; store: string }>("/api/gm/teams", { headers: { "x-gm-key": k } });
-  const show = useCallback((data: { teams: Row[]; store: string }, k: string) => {
-    setRows(data.teams);
-    setStore(data.store);
-    setKey(k);
-    setError("");
-    keepKey(k);
-  }, []);
-
-  const load = useCallback(async (k: string) => {
+  const load = useCallback(async () => {
     try {
-      show(await fetchTeams(k), k);
+      setData(await api<Data>("/api/gm/teams", { headers }));
     } catch (err) {
-      setRows(null);
       setError(err instanceof Error ? err.message : "Couldn't load teams");
     }
-  }, [show]);
+  }, [headers]);
 
   useEffect(() => {
-    const k = readKey(); // a GM who already opened the page this session skips the key prompt
-    if (!k) return;
     let alive = true;
-    fetchTeams(k).then((data) => { if (alive) show(data, k); }).catch(() => { /* stale key: show the prompt */ });
+    api<Data>("/api/gm/teams", { headers }).then((d) => { if (alive) setData(d); }).catch(() => { /* shown on next action */ });
     return () => { alive = false; };
-  }, [show]);
+  }, [headers]);
 
   async function add(name: string, members: string[]) {
-    await api("/api/gm/teams", { method: "POST", headers: { "x-gm-key": key }, json: { name, members } });
-    await load(key);
+    await api("/api/gm/teams", { method: "POST", headers, json: { name, members } });
+    await load();
   }
   async function remove(t: Row) {
     if (!confirm(`Remove ${t.name}? Their saved bot goes with them.`)) return;
-    await api(`/api/gm/teams?id=${encodeURIComponent(t.id)}`, { method: "DELETE", headers: { "x-gm-key": key } });
-    await load(key);
+    await api(`/api/gm/teams?id=${encodeURIComponent(t.id)}`, { method: "DELETE", headers });
+    await load();
   }
 
-  if (!rows) {
-    const open = async (e: React.FormEvent) => {
-      e.preventDefault();
-      setOpening(true);
-      await load(key);
-      setOpening(false);
-    };
-    return (
-      <form className="panel" style={{ padding: 24, display: "grid", gap: 10, justifyItems: "start" }} onSubmit={open}>
-        <label className="label" htmlFor="gm-key">GM key</label>
-        <div style={{ display: "flex", gap: 10 }}>
-          <input id="gm-key" className="input" type="password" value={key} onChange={(e) => setKey(e.target.value)} autoFocus />
-          <button className="btn btn-primary" disabled={opening || !key}>{opening ? "Opening..." : "Open"}</button>
-        </div>
-        {error && <p role="alert" className="error" style={{ margin: 0 }}>{error}</p>}
-      </form>
-    );
-  }
-
+  const rows = data?.teams ?? [];
   return (
-    <>
+    <section aria-labelledby="roster-h" style={{ display: "grid", gap: 16 }}>
+      <h2 id="roster-h" className="no-print" style={{ fontSize: 22 }}>Teams</h2>
       <AddTeamForm onAdd={add} />
       <div className="no-print" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <strong>{rows.length} teams</strong>
-        <span className="muted">Store: {store === "redis" ? "Redis (saved across restarts)" : "memory (lost on restart)"}</span>
+        <span className="muted">Store: {data?.store === "redis" ? "Redis (saved across restarts)" : "memory (lost on restart)"}</span>
         <button className="btn btn-small" onClick={() => window.print()}>Print code slips</button>
       </div>
-      {rows.length === 0 && (
-        <p className="no-print" style={{ margin: 0 }}>No teams yet. Add one above, and it gets a join code to hand out at the door.</p>
+      {rows.length > TABLE_SEATS && (
+        <p className="no-print error" style={{ margin: 0 }}>More than {TABLE_SEATS} teams: the final still works, but the featured table gets crowded.</p>
       )}
+      {rows.length === 0 && <p className="no-print" style={{ margin: 0 }}>No teams yet. Add one above, and it gets a join code to hand out at the door.</p>}
+      {error && <p role="alert" className="error" style={{ margin: 0 }}>{error}</p>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 16 }}>
         {rows.map((t) => (
           <div key={t.id} className="panel" style={{ padding: 16, display: "grid", gap: 8, breakInside: "avoid" }}>
@@ -103,6 +72,6 @@ export function GmRoster() {
           </div>
         ))}
       </div>
-    </>
+    </section>
   );
 }
