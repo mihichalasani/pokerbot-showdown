@@ -19,6 +19,7 @@ export function GmRoster() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [store, setStore] = useState("");
   const [error, setError] = useState("");
+  const [opening, setOpening] = useState(false);
 
   const fetchTeams = (k: string) => api<{ teams: Row[]; store: string }>("/api/gm/teams", { headers: { "x-gm-key": k } });
   const show = useCallback((data: { teams: Row[]; store: string }, k: string) => {
@@ -57,12 +58,18 @@ export function GmRoster() {
   }
 
   if (!rows) {
+    const open = async (e: React.FormEvent) => {
+      e.preventDefault();
+      setOpening(true);
+      await load(key);
+      setOpening(false);
+    };
     return (
-      <form className="panel" style={{ padding: 24, display: "grid", gap: 10, justifyItems: "start" }} onSubmit={(e) => { e.preventDefault(); void load(key); }}>
+      <form className="panel" style={{ padding: 24, display: "grid", gap: 10, justifyItems: "start" }} onSubmit={open}>
         <label className="label" htmlFor="gm-key">GM key</label>
         <div style={{ display: "flex", gap: 10 }}>
-          <input id="gm-key" className="input" type="password" value={key} onChange={(e) => setKey(e.target.value)} />
-          <button className="btn btn-primary">Open</button>
+          <input id="gm-key" className="input" type="password" value={key} onChange={(e) => setKey(e.target.value)} autoFocus />
+          <button className="btn btn-primary" disabled={opening || !key}>{opening ? "Opening..." : "Open"}</button>
         </div>
         {error && <p role="alert" className="error" style={{ margin: 0 }}>{error}</p>}
       </form>
@@ -77,6 +84,9 @@ export function GmRoster() {
         <span className="muted">Store: {store === "redis" ? "Redis (saved across restarts)" : "memory (lost on restart)"}</span>
         <button className="btn btn-small" onClick={() => window.print()}>Print code slips</button>
       </div>
+      {rows.length === 0 && (
+        <p className="no-print" style={{ margin: 0 }}>No teams yet. Add one above, and it gets a join code to hand out at the door.</p>
+      )}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 16 }}>
         {rows.map((t) => (
           <div key={t.id} className="panel" style={{ padding: 16, display: "grid", gap: 8, breakInside: "avoid" }}>

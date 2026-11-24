@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { JoinForm } from "@/components/JoinForm";
 import { RobotFace } from "@/components/RobotFace";
@@ -17,6 +18,9 @@ export default async function Home() {
         </p>
         <JoinForm />
       </div>
+      <p className="muted" style={{ margin: 0, textAlign: "center", fontSize: 14 }}>
+        Running the event? Open the <Link href="/gm">game master page</Link>.
+      </p>
     </main>
   );
 }
