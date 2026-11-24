@@ -20,7 +20,8 @@ npm run check      # tsc + lint + tests, run before every commit
 
 ## Pages
 
-- `/` join code login (logged-in teams go straight to `/build`)
+- `/` join code login (logged-in teams go to `/learn` until they've started the lessons, then `/build`)
+- `/learn` the 8 lessons; each ends with a check, and passing it unlocks that lesson's settings in the builder
 - `/build` the builder, test runs, coach notes and hand replays
 - `/gm` the game master console: phases and build clock, lock, scrimmages, the final, roster and join codes (dev key: `gm`)
 - `/screen` the projector: welcome, build countdown with scrimmages every 15 minutes, lock, the final's playback, the podium (needs the GM key)
@@ -46,6 +47,7 @@ To try the whole show locally: `npm run dev`, then `npm run seed -- --teams 8` t
 | `lib/server/` | The only place state is stored (`store.ts`), teams and join codes, config versions, login cookies and the GM key. Client code only does `import type` from here |
 | `lib/client/` | Fetch helper, config save/teammate sync hook, test-run hook |
 | `content/settings.ts` | The "?" text for every setting. Keep it in step with `configBot.ts` |
+| `lib/lessons.ts`, `content/lessons/`, `components/learn/` | Lesson titles and what each unlocks; each lesson's body and check; lesson visuals (mini table, calculators). Checks compute their answers with the real engine |
 | `components/builder/`, `components/test/` | The builder and the test results, one piece per file |
 | `lib/event.ts` | Phases, the build clock, the lock and scrimmage timing, shared by server and browser |
 | `lib/sim/pool.ts`, `lib/client/usePool.ts` | Scrimmages and the final split across Web Workers (same result as one long run) |

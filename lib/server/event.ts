@@ -19,6 +19,7 @@ export type EventAction =
   | { type: "startBuild"; minutes: number }
   | { type: "extend"; minutes: number }
   | { type: "lock" }
+  | { type: "unlockAll"; value: boolean }
   | { type: "reset" };
 
 const minutes = (m: unknown) => Math.min(MAX_BUILD_MINUTES, Math.max(1, Math.round(Number(m) || 0)));
@@ -29,6 +30,7 @@ export function parseAction(body: unknown): EventAction | null {
   if (b.type === "phase" && PHASES.includes(b.phase as Phase)) return { type: "phase", phase: b.phase as Phase };
   if (b.type === "startBuild" || b.type === "extend") return { type: b.type, minutes: minutes(b.minutes) };
   if (b.type === "lock" || b.type === "reset") return { type: b.type };
+  if (b.type === "unlockAll" && typeof b.value === "boolean") return { type: "unlockAll", value: b.value };
   return null;
 }
 
@@ -46,7 +48,9 @@ export async function applyAction(a: EventAction, now: number): Promise<EventSta
       return setEvent({ ...e, phase: "locked", lockedAt: now, buildEndsAt: e.buildEndsAt && e.buildEndsAt < now ? e.buildEndsAt : now });
     case "phase":
       return setEvent({ ...e, phase: a.phase, lockedAt: a.phase === "locked" && !e.lockedAt ? now : e.lockedAt });
+    case "unlockAll":
+      return setEvent({ ...e, unlockAll: a.value });
     case "reset":
-      return setEvent(INITIAL_EVENT);
+      return setEvent({ ...INITIAL_EVENT, unlockAll: e.unlockAll }); // a reset reruns the event, not the lesson rules
   }
 }

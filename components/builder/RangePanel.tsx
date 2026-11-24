@@ -2,7 +2,9 @@
 
 import { useId, useState } from "react";
 import { type Paint, playShare, RANGE_PRESETS, type Ranges, SEAT_GROUPS, seatRange } from "@/lib/bot/ranges";
+import type { Feature } from "@/lib/lessons";
 import type { SeatGroup } from "@/lib/poker/types";
+import { Gate } from "./Gate";
 import { HelpButton, HelpPanel } from "./Help";
 import { RangeGrid, type Tool } from "./RangeGrid";
 
@@ -18,10 +20,11 @@ interface Props {
   ranges: Ranges;
   onPaint: (seat: SeatGroup, hand: string, paint: Tool) => void;
   onSetRange: (seat: SeatGroup, range: Record<string, Paint>) => void;
+  unlocked: Set<Feature>;
 }
 
-/** Seat tabs, paint tools, quick fills and the grid for one seat. */
-export function RangePanel({ ranges, onPaint, onSetRange }: Props) {
+/** Seat tabs, paint tools, quick fills and the grid for one seat. Seats and painting unlock with lessons 2 and 3. */
+export function RangePanel({ ranges, onPaint, onSetRange, unlocked }: Props) {
   const [seat, setSeat] = useState<SeatGroup>("late");
   const [tool, setTool] = useState<Tool>("raise");
   const [help, setHelp] = useState(false);
@@ -36,6 +39,7 @@ export function RangePanel({ ranges, onPaint, onSetRange }: Props) {
       </div>
       {help && <HelpPanel topic="ranges" id={helpId} />}
 
+      <Gate feature="seats" unlocked={unlocked}>
       <div role="group" aria-label="Seat" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 6 }}>
         {SEAT_GROUPS.map((s) => (
           <button
@@ -47,7 +51,10 @@ export function RangePanel({ ranges, onPaint, onSetRange }: Props) {
           </button>
         ))}
       </div>
+      </Gate>
 
+      <Gate feature="grid" unlocked={unlocked} center>
+      <div style={{ display: "grid", gap: 12 }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
         <span className="label">Paint:</span>
         {TOOLS.map((t) => (
@@ -80,6 +87,8 @@ export function RangePanel({ ranges, onPaint, onSetRange }: Props) {
         </select>
         <button type="button" className="btn btn-small" onClick={() => onSetRange(seat, {})}>Clear</button>
       </div>
+      </div>
+      </Gate>
     </div>
   );
 }

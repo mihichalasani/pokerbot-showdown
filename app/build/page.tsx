@@ -3,13 +3,14 @@ import { redirect } from "next/navigation";
 import { Builder } from "@/components/builder/Builder";
 import { currentTeam } from "@/lib/server/auth";
 import { latestConfig } from "@/lib/server/configs";
+import { getProgress } from "@/lib/server/progress";
 
 export const metadata: Metadata = { title: "Build · Pokerbot Showdown" };
 
-// Loads the team and its latest save on the server, so the builder opens with no loading flash.
+// Loads the team, its latest save and its lesson progress on the server, so the builder opens with no loading flash.
 export default async function BuildPage() {
   const team = await currentTeam();
   if (!team) redirect("/");
-  const latest = await latestConfig(team.id);
-  return <Builder team={{ id: team.id, name: team.name, members: team.members, color: team.color }} initial={latest} />;
+  const [latest, done] = await Promise.all([latestConfig(team.id), getProgress(team.id)]);
+  return <Builder team={{ id: team.id, name: team.name, members: team.members, color: team.color }} initial={latest} done={done} />;
 }

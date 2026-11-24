@@ -35,6 +35,14 @@ Draft, Nov 24 2026. Builds on the original [Poker Tech Dev Plan](https://app.not
 - Not checked live: the automatic 15-minute scrimmage (its timing logic is unit tested), and the confirm dialogs on Lock and Reset (the same actions were sent through the API).
 - Still to do: two tables for more than 10 teams (cut list item 2), lessons and lesson gating (M4).
 
+**M4 (lessons) done Nov 24.** Checked in the browser with a seeded team:
+
+- 8 lessons at `/learn`, 21 minutes in all, each with visuals (hand steps, hand rankings, a seat-group table, range grids, a decision diagram, pot odds and bet size calculators, the blind schedule) and one check.
+- Checks that depend on poker math compute their answers with the real engine (hand evaluator, seat groups, equity table, house bots), so a lesson can't disagree with the game.
+- Passing a check unlocks that lesson's settings for the whole team. Locked settings show greyed out with a "Lesson N unlocks this" link; a teammate's progress shows up within 15 seconds. New teams land on the lessons first.
+- `/gm` has an "Unlock all settings" switch for teams that already know poker. It survives a reset.
+- The help text and coach notes were already in from M2.
+
 ## Decisions so far
 
 | Question | Decision | Why |
@@ -177,7 +185,7 @@ Working backward from the week of Dec 7. If you're away over Thanksgiving, M1 sl
 | ~~Wed Nov 25 to Sun Nov 29~~ Tue Nov 24 | **M1 Engine + ConfigBot** | done: sim CLI, fuzz test, performance measured, first balance check run |
 | ~~Mon Nov 30 to Tue Dec 1~~ Tue Nov 24 | **M2 Builder + tests** | done: a team logs in, paints the grid, moves sliders, runs a test and sees stats and coach notes |
 | ~~Wed Dec 2 to Thu Dec 3~~ Tue Nov 24 | **M3 Show** | done: `/gm`, phases, lock, scrimmage, final and `/screen` playback all work end to end with fake teams |
-| Wed Dec 2 to Fri Dec 4 | **M4 Content** | 8 lessons, help text, coach notes (drafted with Claude, alongside M3) |
+| ~~Wed Dec 2 to Fri Dec 4~~ Tue Nov 24 | **M4 Content** | done: 8 lessons with checks and unlocking, help text, coach notes |
 | Fri Dec 4 or Sat Dec 5 | **Dry run** with 3-4 people | lesson and build timing, difficulty and final length tuned |
 | Sun Dec 6 to event day | Fixes and freeze | runbook written, laptop backup tested, deploy frozen the day before |
 

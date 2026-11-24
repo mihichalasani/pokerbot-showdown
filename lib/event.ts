@@ -13,9 +13,10 @@ export interface EventState {
   buildStartedAt: number | null;
   buildEndsAt: number | null;
   lockedAt: number | null; // set when the GM locks early; otherwise the lock is buildEndsAt
+  unlockAll: boolean;      // every builder setting open, lessons or not (see lib/lessons.ts)
 }
 
-export const INITIAL_EVENT: EventState = { phase: "setup", buildStartedAt: null, buildEndsAt: null, lockedAt: null };
+export const INITIAL_EVENT: EventState = { phase: "setup", buildStartedAt: null, buildEndsAt: null, lockedAt: null, unlockAll: false };
 
 /** Build time when the GM starts it without changing the number. */
 export const DEFAULT_BUILD_MINUTES = 60;
