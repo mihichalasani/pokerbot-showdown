@@ -30,7 +30,7 @@ export function Body() {
             </li>
           ))}
         </ul>
-        <Tip>the range grid has one tab per seat group, so your bot can play tight early and loose late.</Tip>
+        <Tip>your bot&apos;s starting hands have one tab per seat group, so it can play tight early and loose late.</Tip>
       </Section>
     </>
   );

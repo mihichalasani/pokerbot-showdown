@@ -8,7 +8,7 @@ import * as L6 from "./L6";
 import * as L7 from "./L7";
 import * as L8 from "./L8";
 
-// Lesson bodies and checks, by lesson number. Titles and unlocks live in lib/lessons.ts.
+// Lesson bodies and checks, by lesson number. Titles and what each covers live in lib/lessons.ts.
 // Keep lesson text in step with lib/bot/configBot.ts and content/settings.ts.
 
 export const LESSON_CONTENT: Record<number, { Body: () => React.ReactNode; Check: (p: CheckProps) => React.ReactNode }> = {

@@ -21,10 +21,14 @@ export default async function Lessons() {
       <section className="panel" style={{ padding: "24px 26px", display: "grid", gap: 16, maxWidth: 760 }}>
         <h1 style={{ fontSize: 36 }}>Lessons</h1>
         <p style={{ margin: 0 }}>
-          Eight short lessons, about 20 minutes in all. Each one ends with a quick check, and passing it unlocks the
-          settings it explains. Your teammate&apos;s progress counts for you too.
+          New to poker? These eight short lessons explain everything the builder asks you, about 20 minutes in all,
+          each with a quick check at the end. They&apos;re optional: if you already know poker, go straight to
+          your bot.
         </p>
-        {next && <div><Link href={`/learn/${next.n}`} className="btn btn-primary" style={{ textDecoration: "none" }}>{done.length ? "Continue" : "Start"}: {next.title}</Link></div>}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          {next && <Link href={`/learn/${next.n}`} className="btn btn-primary" style={{ textDecoration: "none" }}>{done.length ? "Continue" : "Start"}: {next.title}</Link>}
+          <Link href="/build" className="btn" style={{ textDecoration: "none" }}>Go to your bot</Link>
+        </div>
         <LessonList done={done} />
       </section>
     </main>

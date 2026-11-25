@@ -1,7 +1,7 @@
 import type { SeatGroup } from "./types";
 
 /**
- * Which range-grid tab a seat uses, from how many players act after it before the blinds.
+ * Which starting-hands tab a seat uses, from how many players act after it before the blinds.
  * 0-1 behind (button, cutoff) is late, 2-3 is middle, 4+ is early. At a 9-handed table that's
  * the usual UTG/UTG+1/UTG+2 early, LJ/HJ middle, CO/BTN late.
  *

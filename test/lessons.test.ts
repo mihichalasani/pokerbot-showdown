@@ -1,23 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FEATURE_NAMES, type Feature, LESSONS, lessonFor, unlockedFeatures } from "../lib/lessons";
-import { applyAction, getEvent } from "../lib/server/event";
+import { SETTING_HELP } from "../content/settings";
+import { LESSONS } from "../lib/lessons";
 import { getProgress, markDone } from "../lib/server/progress";
 
-test("every setting is unlocked by exactly one lesson, and the lessons fit about 20 minutes", () => {
-  const all = LESSONS.flatMap((l) => l.unlocks);
-  assert.deepEqual([...all].sort(), (Object.keys(FEATURE_NAMES) as Feature[]).sort());
-  assert.equal(new Set(all).size, all.length);
+test("8 lessons, numbered in order, about 20 minutes in all", () => {
+  assert.deepEqual(LESSONS.map((l) => l.n), [1, 2, 3, 4, 5, 6, 7, 8]);
   const minutes = LESSONS.reduce((a, l) => a + l.minutes, 0);
   assert.ok(minutes >= 18 && minutes <= 24, `${minutes} minutes`);
-  assert.equal(lessonFor("callThreshold"), 4);
 });
 
-test("unlocking follows finished lessons, or everything when the GM says so", () => {
-  assert.equal(unlockedFeatures([], false).size, 0);
-  assert.equal(unlockedFeatures([1], false).size, 0);
-  assert.deepEqual([...unlockedFeatures([1, 2, 5], false)].sort(), ["aggression", "bluff", "seats"]);
-  assert.equal(unlockedFeatures([], true).size, Object.keys(FEATURE_NAMES).length);
+test("every setting's ? panel points at a lesson that explains it", () => {
+  for (const [topic, help] of Object.entries(SETTING_HELP)) {
+    const lesson = LESSONS.find((l) => l.n === help.lesson);
+    assert.ok(lesson, `${topic} points at lesson ${help.lesson}`);
+    assert.ok(lesson.covers.length > 0, `${topic}: lesson ${help.lesson} covers no settings`);
+  }
 });
 
 test("progress is per team and keeps every lesson (memory store)", async () => {
@@ -27,12 +25,4 @@ test("progress is per team and keeps every lesson (memory store)", async () => {
   assert.deepEqual(await getProgress("team-a"), [1, 3]);
   assert.deepEqual(await getProgress("team-b"), []);
   await assert.rejects(markDone("team-a", 99));
-});
-
-test("the GM unlock-all switch survives a reset", async () => {
-  await applyAction({ type: "unlockAll", value: true }, 0);
-  await applyAction({ type: "reset" }, 0);
-  assert.equal((await getEvent()).unlockAll, true);
-  await applyAction({ type: "unlockAll", value: false }, 0);
-  assert.equal((await getEvent()).unlockAll, false);
 });

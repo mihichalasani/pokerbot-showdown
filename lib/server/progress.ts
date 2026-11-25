@@ -1,7 +1,7 @@
 import { LESSONS } from "@/lib/lessons";
 import { pairs, redis } from "./store";
 
-// Lessons finished, per team: both teammates share it, so one finishing a lesson unlocks it for both.
+// Lessons finished, per team, for the check marks. Lessons are optional and gate nothing.
 // A hash (lesson -> time) so two laptops finishing at once can't overwrite each other.
 const key = (team: string) => `pbs:progress:${team}`;
 

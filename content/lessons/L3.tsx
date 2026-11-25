@@ -1,68 +1,56 @@
 "use client";
 
-import { useState } from "react";
-import { RangeGrid } from "@/components/builder/RangeGrid";
 import { CardRow, P, Section, Tip } from "@/components/learn/bits";
-import type { CheckProps } from "@/components/learn/MultipleChoice";
+import { type CheckProps, MultipleChoice } from "@/components/learn/MultipleChoice";
+import { groupOf, HAND_GROUPS } from "@/lib/bot/groups";
 import { handLabel } from "@/lib/bot/hands";
-import { playShare, seatRange } from "@/lib/bot/ranges";
 import { parseCards } from "@/lib/poker/cards";
-
-const noop = () => {};
-const EARLY = seatRange(0.08, 0.04);
-const LATE = seatRange(0.2, 0.12);
-
-function Grid({ title, range }: { title: string; range: ReturnType<typeof seatRange> }) {
-  return (
-    <figure style={{ margin: 0, flex: "1 1 260px", minWidth: 0, display: "grid", gap: 6 }}>
-      <figcaption style={{ fontWeight: 700 }}>{title}</figcaption>
-      <div inert style={{ maxWidth: 360 }}><RangeGrid range={range} tool="raise" onPaint={noop} /></div>
-    </figure>
-  );
-}
 
 export function Body() {
   return (
     <>
-      <Section title="169 kinds of starting hands">
-        <P>There are 1,326 ways to be dealt two cards, but only 169 kinds that matter. The suits themselves don&apos;t matter, only whether your two cards share one.</P>
-        <P>On the grid, <strong>pairs</strong> run down the diagonal (AA, KK, ...). Above it are <strong>suited</strong> hands, marked s, like <CardRow cards="Ah Kh" size="sm" label="ace and king of hearts" /> = AKs. Below it are <strong>offsuit</strong> hands, marked o, like <CardRow cards="Ah Kd" size="sm" label="ace of hearts, king of diamonds" /> = AKo.</P>
+      <Section title="Your two cards">
+        <P>Before the flop, all your bot knows is its own two cards. Three things matter: how high they are, whether they&apos;re a pair, and whether they share a suit.</P>
+        <P>
+          <CardRow cards="Ah Kh" size="sm" label="ace and king of hearts" /> is an ace and a king of the <strong>same suit</strong>.{" "}
+          <CardRow cards="Ah Kd" size="sm" label="ace of hearts, king of diamonds" /> is the same two ranks in <strong>different suits</strong>.
+          Same suit is a little better, because it can turn into a flush.
+        </P>
       </Section>
-      <Section title="Paint what your bot plays">
-        <P><strong>Raise</strong> hands (red) open with a raise, and re-raise once if someone raised first. <strong>Call</strong> hands (yellow) limp in or call one raise. Everything else folds.</P>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
-          <Grid title={`A tight early-seat range (${Math.round(playShare(EARLY) * 100)}% of hands)`} range={EARLY} />
-          <Grid title={`A wider late-seat range (${Math.round(playShare(LATE) * 100)}% of hands)`} range={LATE} />
-        </div>
-        <Tip>big pairs and big aces win most often. Suited, connected hands like 98s make straights and flushes, so they&apos;re worth playing from late seats where they&apos;re cheap to try.</Tip>
+      <Section title="Hands come in groups">
+        <P>In the builder you choose by group, the way players talk about hands:</P>
+        <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 6 }}>
+          {HAND_GROUPS.map((g) => (
+            <li key={g.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 10px" }}>
+              <CardRow cards={g.cards} size="sm" label={g.name} />
+              <strong style={{ fontSize: 15 }}>{g.name}</strong>
+              <span className="muted" style={{ fontSize: 14 }}>{g.examples}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section title="Raise, call or fold">
+        <P>For each group, and for each seat, pick what your bot does. <strong>Raise</strong> opens with a raise, and re-raises once if someone raised first. <strong>Call</strong> joins in cheaply, or calls a single raise. <strong>Fold</strong> gives the hand up.</P>
+        <Tip>big pairs and an ace with a big card win most often, so raise them. Small pairs and suited connectors are cheap tries: worth calling with from late seats, where you see what everyone else did first.</Tip>
       </Section>
     </>
   );
 }
 
-const DEALT = "Qs Js";
-const TARGET = handLabel(parseCards(DEALT));
+// Worked out from the real groups, so the answer can't drift from the builder.
+const DEALT = "Ac 6d";
+const ANSWER_NAME = groupOf(handLabel(parseCards(DEALT))).name;
+const OPTIONS = ["Ace with a big card", "Ace with a small card, same suit", "Ace with a small card, mixed suits", "Everything else"];
 
 export function Check({ onPass }: CheckProps) {
-  const [picked, setPicked] = useState<string | null>(null);
-  const right = picked === TARGET;
   return (
-    <div style={{ display: "grid", gap: 12 }}>
-      <div style={{ fontSize: 17, fontWeight: 600 }}>
-        Your bot is dealt <CardRow cards={DEALT} size="sm" label="queen of spades, jack of spades" />. Click its cell on the grid.
-      </div>
-      <div style={{ maxWidth: 420 }} inert={right}>
-        <RangeGrid range={picked ? { [picked]: right ? "raise" : "call" } : {}} tool="raise" onPaint={(hand) => {
-          setPicked(hand);
-          if (hand === TARGET) onPass();
-        }} />
-      </div>
-      {picked && (
-        <p role="status" style={{ margin: 0, padding: "10px 14px", border: "2px solid var(--ink)", borderRadius: 14, background: right ? "#ddf6ea" : "#ffe7e1" }}>
-          <strong>{right ? "Right! " : `That's ${picked}. `}</strong>
-          {right ? "Queen and jack of the same suit: row Q, column J, above the diagonal." : "Find row Q and column J. Same suit means above the diagonal."}
-        </p>
-      )}
-    </div>
+    <MultipleChoice
+      onPass={onPass}
+      question={<span>Your bot is dealt <CardRow cards={DEALT} size="sm" label="ace of clubs, six of diamonds" />. Which group is that?</span>}
+      options={OPTIONS}
+      answer={OPTIONS.indexOf(ANSWER_NAME)}
+      explain="An ace with a 6 is an ace with a small card, and clubs and diamonds are different suits."
+      hint="Is the second card big (10 or higher) or small? Then check whether the two suits match."
+    />
   );
 }

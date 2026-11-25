@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { FEATURE_NAMES, LESSONS } from "@/lib/lessons";
+import { LESSONS } from "@/lib/lessons";
 
-/** All 8 lessons with what each unlocks and a check mark when done. */
+/** All 8 lessons with the settings each explains and a check mark when done. */
 export function LessonList({ done, current }: { done: number[]; current?: number }) {
   return (
     <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
@@ -24,7 +24,7 @@ export function LessonList({ done, current }: { done: number[]; current?: number
               <span style={{ display: "grid", gap: 2 }}>
                 <strong style={{ fontSize: 15 }}>{l.title}</strong>
                 <span style={{ fontSize: 12 }} className="muted">
-                  {l.minutes} min{l.unlocks.length ? ` · unlocks ${l.unlocks.map((f) => FEATURE_NAMES[f].toLowerCase()).join(", ")}` : ""}
+                  {l.minutes} min{l.covers.length ? ` · ${l.covers.join(", ").toLowerCase()}` : ""}
                   {finished ? " · done" : ""}
                 </span>
               </span>

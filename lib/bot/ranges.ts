@@ -38,13 +38,6 @@ export function rangesFrom(spec: Record<SeatGroup, [raise: number, call: number]
   return ranges;
 }
 
-/** Quick fills for one seat in the builder. */
-export const RANGE_PRESETS: { name: string; raise: number; call: number }[] = [
-  { name: "Tight", raise: 0.08, call: 0.04 },
-  { name: "Medium", raise: 0.15, call: 0.1 },
-  { name: "Loose", raise: 0.25, call: 0.2 },
-];
-
 /** Share of all combos a seat plays (raise or call). */
 export function playShare(range: Record<string, Paint>): number {
   return Object.keys(range).reduce((n, h) => n + combos(h), 0) / TOTAL_COMBOS;

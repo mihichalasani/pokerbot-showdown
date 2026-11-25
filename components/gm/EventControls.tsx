@@ -54,10 +54,6 @@ export function EventControls({ ev, headers }: { ev: Ev; headers: Record<string,
         {btn("+5 min", { type: "extend", minutes: 5 }, phase !== "build" && phase !== "locked")}
         {btn("Lock now", { type: "lock" }, phase !== "build", false, "Lock every bot now? Teams can't save after this.")}
       </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: 14 }}>
-        <span><strong>Lessons:</strong> {data?.event.unlockAll ? "every setting is open to every team" : "each lesson unlocks its settings"}</span>
-        {btn(data?.event.unlockAll ? "Lock settings behind lessons" : "Unlock all settings", { type: "unlockAll", value: !data?.event.unlockAll })}
-      </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         {btn("Show the final", { type: "phase", phase: "final" }, !data?.finalReady || phase === "final", !!data?.finalReady && phase === "locked")}
         {btn("Show results", { type: "phase", phase: "results" }, !data?.finalReady || phase === "results")}

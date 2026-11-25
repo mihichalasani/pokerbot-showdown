@@ -32,13 +32,13 @@ export function coachNotes(r: RunSummary, cfg: BotConfig): CoachNote[] {
   add(r.avgFinish < middle - 0.5 && r.winRate < fair,
     `You often last a long time (average finish ${r.avgFinish.toFixed(1)}) but win only ${pct(r.winRate)} of games. The final counts wins, so surviving isn't enough: you need to take some risks to win the last chips.`, "ranges");
   add(r.placeCounts[r.players - 1] / r.games > 2 * fair,
-    `You were the first bot out in ${pct(r.placeCounts[r.players - 1] / r.games)} of games. Something loses big pots early: try a higher call threshold or a tighter range.`, "callThreshold");
+    `You were the first bot out in ${pct(r.placeCounts[r.players - 1] / r.games)} of games. Something loses big pots early: try a higher call threshold, or fold more hand groups.`, "callThreshold");
   add(s.vpip < 0.15,
-    `You play only ${pct(s.vpip)} of hands. Waiting for monsters means the blinds slowly eat your stack. Paint more hands, especially from the late seat.`, "ranges");
+    `You play only ${pct(s.vpip)} of hands. Waiting for monsters means the blinds slowly eat your stack. Set more hand groups to Call or Raise, especially from the late seat.`, "ranges");
   add(s.vpip > 0.45,
-    `You play ${pct(s.vpip)} of hands. Weak hands lose chips after the flop. Trim the bottom of your range, especially from early seats.`, "ranges");
+    `You play ${pct(s.vpip)} of hands. Weak hands lose chips after the flop. Set your weakest hand groups to Fold, especially from early seats.`, "ranges");
   add(s.vpip - s.pfr > 0.15,
-    `Before the flop you call much more than you raise (you play ${pct(s.vpip)} of hands but raise ${pct(s.pfr)}). Raising takes the lead and can win the blinds right away. Try moving some Call hands to Raise.`, "ranges");
+    `Before the flop you call much more than you raise (you play ${pct(s.vpip)} of hands but raise ${pct(s.pfr)}). Raising takes the lead and can win the blinds right away. Try switching some hand groups from Call to Raise.`, "ranges");
   add(s.aggression < 0.25,
     `After the flop you bet or raise only ${pct(s.aggression)} of the time, so you need the best hand to win. Try turning aggression up.`, "aggression");
   add(s.aggression > 0.65 && s.showdowns > 20 && s.showdownWin < 0.45,

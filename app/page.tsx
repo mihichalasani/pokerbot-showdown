@@ -3,17 +3,10 @@ import { redirect } from "next/navigation";
 import { JoinForm } from "@/components/JoinForm";
 import { RobotFace } from "@/components/RobotFace";
 import { currentTeam } from "@/lib/server/auth";
-import { getEvent } from "@/lib/server/event";
-import { getProgress } from "@/lib/server/progress";
 
-// Logged-in teams go to the lessons until they've started them (unless the GM unlocked everything),
-// then straight to their bot. Everyone else gets the join code form.
+// Logged-in teams go straight to their bot (the lessons are optional). Everyone else gets the join code form.
 export default async function Home() {
-  const team = await currentTeam();
-  if (team) {
-    const [done, event] = await Promise.all([getProgress(team.id), getEvent()]);
-    redirect(done.length === 0 && !event.unlockAll ? "/learn" : "/build");
-  }
+  if (await currentTeam()) redirect("/build");
   return (
     <main style={{ maxWidth: 720, margin: "0 auto", padding: "64px 16px", display: "grid", gap: 24 }}>
       <div className="panel" style={{ padding: 32, display: "grid", gap: 18, justifyItems: "start" }}>

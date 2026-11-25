@@ -24,8 +24,7 @@ export function JoinForm() {
     setError("");
     try {
       await api("/api/login", { method: "POST", json: { code: clean } });
-      router.push("/"); // the home page sends the team to the lessons or its bot
-      router.refresh();
+      router.push("/build");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't log in");
       setBusy(false);

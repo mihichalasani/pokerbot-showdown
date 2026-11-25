@@ -12,7 +12,7 @@ export function WelcomeView({ phase, teams }: { phase: Phase; teams: { id: strin
       <RobotFace color="var(--sun)" size={110} />
       <h1 style={{ fontSize: 76, lineHeight: 1, textShadow: "5px 5px 0 var(--ink)" }}>Pokerbot Showdown</h1>
       {phase === "learn" ? (
-        <Sticker>Lesson time: work through the lessons on your laptop</Sticker>
+        <Sticker>New to poker? Try the lessons. Know it already? Start building!</Sticker>
       ) : (
         <Sticker>Log in at {host || "this site"} with your team&apos;s join code</Sticker>
       )}

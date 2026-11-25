@@ -1,6 +1,6 @@
 import { type Card, RANKS, rankOf, suitOf } from "../poker/cards";
 
-// The 169 starting hands as the range grid shows them: pairs on the diagonal,
+// The 169 starting hands as a 13x13 grid (the standard poker chart): pairs on the diagonal,
 // suited hands above it ("AKs"), offsuit below ("AKo"). Rows and columns run A down to 2.
 
 const HIGH_FIRST = [...RANKS].reverse(); // A K Q ... 2

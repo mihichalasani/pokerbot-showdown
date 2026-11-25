@@ -20,7 +20,7 @@ Draft, Nov 24 2026. Builds on the original [Poker Tech Dev Plan](https://app.not
 **M2 (builder + tests) done Nov 24.** Checked end to end in the browser:
 
 - `/gm` adds teams and shows join codes (with a print view for code slips) and who has saved.
-- A team logs in with its code, paints the range grid (click or drag, Raise/Call/Fold, quick fills, copy a seat), moves the sliders, writes if/then rules, and saves. Every save is a version.
+- A team logs in with its code, picks its starting hands (first a paintable 13x13 grid, since replaced by hand groups; see Decisions), moves the sliders, writes if/then rules, and saves. Every save is a version.
 - If a teammate saves on another laptop, a banner offers to load their version within 15 seconds.
 - "Run 100 games" saves first, then plays in a Web Worker in about a second: win rate as the headline, stat tiles, finish places, coach notes, a sample game's chip chart, its worst hands, and a replay of any hand with every bot's reasons.
 - Left for later: lesson gating (M4, with the lessons), the visual table replay (M3, shared with the projector), phases and the lock (M3).
@@ -37,10 +37,9 @@ Draft, Nov 24 2026. Builds on the original [Poker Tech Dev Plan](https://app.not
 
 **M4 (lessons) done Nov 24.** Checked in the browser with a seeded team:
 
-- 8 lessons at `/learn`, 21 minutes in all, each with visuals (hand steps, hand rankings, a seat-group table, range grids, a decision diagram, pot odds and bet size calculators, the blind schedule) and one check.
+- 8 lessons at `/learn`, 21 minutes in all, each with visuals (hand steps, hand rankings, a seat-group table, the hand groups, a decision diagram, pot odds and bet size calculators, the blind schedule) and one check.
 - Checks that depend on poker math compute their answers with the real engine (hand evaluator, seat groups, equity table, house bots), so a lesson can't disagree with the game.
-- Passing a check unlocks that lesson's settings for the whole team. Locked settings show greyed out with a "Lesson N unlocks this" link; a teammate's progress shows up within 15 seconds. New teams land on the lessons first.
-- `/gm` has an "Unlock all settings" switch for teams that already know poker. It survives a reset.
+- Lessons are optional (changed Nov 24, see Decisions): every setting is open from the start, passing a check just adds a check mark, and each setting's `?` links to the lesson that explains it. Teams log straight into the builder, which mentions the lessons until they've done one. The first version locked settings behind lessons; that was removed.
 - The help text and coach notes were already in from M2.
 
 ## Decisions so far
@@ -53,6 +52,8 @@ Draft, Nov 24 2026. Builds on the original [Poker Tech Dev Plan](https://app.not
 | Winner | After lock, simulate 2,000 tournaments from a seed picked live in the room. Most wins takes it, ties go to the better average finish. The projector plays one featured tournament while the leaderboard fills in | One tournament is too luck-heavy to pick a winner from, but the live show stays. Average finish rewards a bot that folds nearly everything (open question 6) |
 | Stack | Next.js 16 + TypeScript on Vercel, Upstash Redis for state (same as the escape room) | One language, a known deploy, no VPS |
 | Where sims run | In the browser, in Web Workers. Tests on each team's laptop. Scrimmages and the final on the projector laptop | 20 teams testing at once costs the server nothing. No job queue, no load test |
+| Starting hands | Chosen by 9 hand-type groups (Big pairs, Ace with a big card, Suited connectors, ..., Everything else), each set to Raise, Call or Fold per seat. Underneath, a group still sets each of its hands, so the bot and saved configs didn't change | The 13x13 range chart was hard to read for people new to poker. Groups were the pick of three mockups (canvas page "Range grid options") |
+| Lessons | Optional, for people new to poker. Nothing in the builder is locked behind them | Teams who know poker shouldn't have to sit through lessons to build |
 | Look | "Robot Card Club": thick ink outlines, hard shadows, a robot face per bot, KTP blue `#234B89` with tomato and sunflower accents. Bricolage Grotesque headings, DM Sans body. Mockups: [UI directions canvas](https://claude.ai/artifact/TDUdQ59XtQwvpxce548ELK), row C | The most approachable for a mixed crowd, and its high contrast reads well on a projector |
 
 ### What changed from the original dev plan
@@ -68,7 +69,7 @@ The GM moves the event through phases. The server owns the phase and the lock ti
 | Phase | Length | What happens |
 | --- | --- | --- |
 | Setup | before doors | GM adds teams, hands out join codes |
-| Learn | ~20 min | 8 short lessons. Each one unlocks the settings it explains |
+| Learn | ~20 min | 8 short optional lessons for people new to poker. Teams who know poker can start building |
 | Build | ~60 min | Builder plus unlimited tests. Scrimmage every ~15 min on `/screen` |
 | Locked | instant | Server refuses saves. Each team's latest saved version is frozen |
 | Final | ~20 min | Seed picked in the room, GM runs the final (under a minute), projector plays the featured tournament while standings count up to 2,000 games |
@@ -80,7 +81,7 @@ The GM moves the event through phases. The server owns the phase and the lock ti
 | --- | --- | --- |
 | `/` | teams | Join code login, then home: phase, countdown, lesson progress, last scrimmage place |
 | `/learn/[n]` | teams | One lesson: example hand or diagram, then one interactive check |
-| `/build` | teams | Builder on the left (range grid, sliders, rules), test runner and results on the right |
+| `/build` | teams | Builder on the left (starting-hand groups, sliders, rules), test runner and results on the right |
 | `/screen` | projector | Changes with the phase: countdown, scrimmage standings, final playback, podium |
 | `/gm` | game masters | Roster and codes, phase and timer controls, lock, run scrimmage, enter seed, run final |
 
@@ -116,7 +117,7 @@ The config is JSON, validated with a schema on save. One function turns (config,
 | Situation | Logic |
 | --- | --- |
 | Short stack | Below `short_stack_bb`: all-in with hands in that seat's range, fold the rest |
-| Preflop | Look up the hand in the range grid for the seat. **Proposal:** the grid has two paints, Raise and Call, so the bot knows what to do facing a raise (Raise hands re-raise, Call hands call, the rest fold) |
+| Preflop | Look up what the team chose for this hand from this seat: Raise, Call or Fold (set per hand group in the builder). Raise hands re-raise once facing a raise, Call hands call one raise, the rest fold |
 | Postflop, facing a bet | Call if hand strength beats both the call threshold and the pot odds. Raise with probability = aggression for that street if strong, or bluff-raise at the bluff frequency |
 | Postflop, checked to | Bet with probability = aggression when strong, bluff at the bluff frequency when weak. Size = pot x bet size |
 | Rules | Up to 5 if/then rules on opponent stats (VPIP, PFR, aggression, fold to bet). Structured JSON, parsed and validated, never `eval` |
@@ -160,20 +161,20 @@ With no Redis env vars set, the store falls back to memory, which is also the la
 
 ## Learning content (`content/`)
 
-The 8 lessons from the dev plan, about 2-3 minutes each: one diagram or example hand, then one interactive check.
+The 8 lessons from the dev plan, about 2-3 minutes each: one diagram or example hand, then one interactive check. **Optional:** they're for people new to poker. Every setting is open from the start, and each setting's `?` links to the lesson that explains it.
 
-| Lesson | Unlocks |
+| Lesson | Explains |
 | --- | --- |
-| 1. How a hand works | nothing yet (the builder opens in view-only mode) |
-| 2. Position | seat tabs on the range grid |
-| 3. Starting hands | range grid painting |
+| 1. How a hand works | the basics: blinds, streets, showdown, hand rankings |
+| 2. Position | seat tabs for starting hands |
+| 3. Starting hands | the 9 hand groups and Raise, Call or Fold |
 | 4. Equity and pot odds | call threshold |
 | 5. Aggression and bluffing | aggression per street, bluff frequency |
 | 6. Bet sizing | bet size |
 | 7. Short stacks | short-stack mode |
 | 8. Reading stats | if/then rules |
 
-Plus a `?` on every setting (what it does, the tradeoff, an example hand) and about 15 coach note rules. The GM can unlock everything for teams that already know poker.
+Plus a `?` on every setting (what it does, the tradeoff, an example hand) and about 15 coach note rules.
 
 ## Schedule
 
@@ -183,9 +184,9 @@ Working backward from the week of Dec 7. If you're away over Thanksgiving, M1 sl
 | --- | --- | --- |
 | Tue Nov 24 | Plan and UI direction | done: this doc, Robot Card Club picked |
 | ~~Wed Nov 25 to Sun Nov 29~~ Tue Nov 24 | **M1 Engine + ConfigBot** | done: sim CLI, fuzz test, performance measured, first balance check run |
-| ~~Mon Nov 30 to Tue Dec 1~~ Tue Nov 24 | **M2 Builder + tests** | done: a team logs in, paints the grid, moves sliders, runs a test and sees stats and coach notes |
+| ~~Mon Nov 30 to Tue Dec 1~~ Tue Nov 24 | **M2 Builder + tests** | done: a team logs in, picks starting hands, moves sliders, runs a test and sees stats and coach notes |
 | ~~Wed Dec 2 to Thu Dec 3~~ Tue Nov 24 | **M3 Show** | done: `/gm`, phases, lock, scrimmage, final and `/screen` playback all work end to end with fake teams |
-| ~~Wed Dec 2 to Fri Dec 4~~ Tue Nov 24 | **M4 Content** | done: 8 lessons with checks and unlocking, help text, coach notes |
+| ~~Wed Dec 2 to Fri Dec 4~~ Tue Nov 24 | **M4 Content** | done: 8 optional lessons with checks, help text, coach notes |
 | Fri Dec 4 or Sat Dec 5 | **Dry run** with 3-4 people | lesson and build timing, difficulty and final length tuned |
 | Sun Dec 6 to event day | Fixes and freeze | runbook written, laptop backup tested, deploy frozen the day before |
 
@@ -217,7 +218,7 @@ Never cut: engine correctness, builder, tests vs house bots, the lock, the final
 2. Odd number of people: allow a solo team or a team of 3? Default: allow 1 to 3, with 2 as the standard
 3. Name: "Pokerbot Showdown" for now
 4. Prizes
-5. The two-paint range grid (Raise and Call) proposed above. Being built this way unless we change it
+5. ~~Raise/Call paints~~ Decided: each hand group is set to Raise, Call or Fold per seat (see Decisions)
 6. ~~Scoring~~ **Decided Nov 24: most wins over 2,000 games, ties to the better average finish.** We first kept average finish, then the antes test found no structure that stops a fold-everything bot from winning under it (see Status). Measured on 1,000-game fields with an "ultra nit" bot:
 
    | Scoring | Nit's rank | Note |

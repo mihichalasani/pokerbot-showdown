@@ -4,7 +4,7 @@ import type { StatsBook } from "./stats";
 
 export type Street = "preflop" | "flop" | "turn" | "river";
 
-/** Seat groups the range grid is painted for. */
+/** Seat groups a bot picks its starting hands for. */
 export type SeatGroup = "early" | "middle" | "late" | "blinds";
 
 /** What a bot asks for. "raise" covers bets too; `to` is the bot's total for this street. */

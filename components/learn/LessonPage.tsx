@@ -6,12 +6,12 @@ import { NavLinks } from "@/components/NavLinks";
 import { TopBar } from "@/components/TopBar";
 import { LESSON_CONTENT } from "@/content/lessons";
 import { api } from "@/lib/client/api";
-import { FEATURE_NAMES, LESSONS } from "@/lib/lessons";
+import { LESSONS } from "@/lib/lessons";
 import { LessonList } from "./LessonList";
 
 interface Props { n: number; team: { name: string; color: string }; done: number[] }
 
-/** One lesson: short visual sections, then a check. Passing it unlocks the settings it covers. */
+/** One lesson: short visual sections, then a check. Lessons are optional; finishing one just gets a check mark. */
 export function LessonPage({ n, team, done: initial }: Props) {
   const [done, setDone] = useState(initial);
   const [error, setError] = useState("");
@@ -37,13 +37,11 @@ export function LessonPage({ n, team, done: initial }: Props) {
           <header style={{ display: "grid", gap: 8 }}>
             <span className="muted" style={{ fontWeight: 700, fontSize: 14 }}>Lesson {n} of {LESSONS.length} · about {lesson.minutes} minutes</span>
             <h1 style={{ fontSize: 36, lineHeight: 1.1 }}>{lesson.title}</h1>
-            {lesson.unlocks.length > 0 && (
+            {lesson.covers.length > 0 && (
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", fontSize: 14 }}>
-                <span className="label">Unlocks:</span>
-                {lesson.unlocks.map((f) => (
-                  <span key={f} style={{ padding: "2px 10px", border: "2px solid var(--ink)", borderRadius: 999, background: finished ? "var(--mint)" : "var(--sun)", fontWeight: 700 }}>
-                    {FEATURE_NAMES[f]}{finished ? " ✓" : ""}
-                  </span>
+                <span className="label">Explains:</span>
+                {lesson.covers.map((c) => (
+                  <span key={c} style={{ padding: "2px 10px", border: "2px solid var(--ink)", borderRadius: 999, background: "var(--sun)", fontWeight: 700 }}>{c}</span>
                 ))}
               </div>
             )}
@@ -57,7 +55,7 @@ export function LessonPage({ n, team, done: initial }: Props) {
           {finished && (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
               {next ? <Link href={`/learn/${next.n}`} className="btn btn-primary" style={{ textDecoration: "none" }}>Next: {next.title}</Link>
-                : <strong>All {LESSONS.length} lessons done. Everything is unlocked!</strong>}
+                : <strong>All {LESSONS.length} lessons done. Nice work!</strong>}
               <Link href="/build" className="btn" style={{ textDecoration: "none" }}>Go to your bot</Link>
             </div>
           )}
