@@ -16,8 +16,8 @@ import { useTestRun } from "@/lib/client/useTestRun";
 import type { ConfigVersion } from "@/lib/server/configs";
 import { ClockSticker, EventNotes } from "./EventStatus";
 import { PostflopPanel } from "./PostflopPanel";
-import { RangePanel } from "./RangePanel";
 import { RulesEditor } from "./RulesEditor";
+import { StartingHands } from "./StartingHands";
 
 export interface TeamInfo { id: string; name: string; members: string[]; color: string }
 const time = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -76,10 +76,7 @@ export function Builder({ team, initial, done }: { team: TeamInfo; initial: Conf
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 26 }}>
             <div style={{ flex: "1 1 380px", minWidth: 0 }}>
-              <RangePanel
-                ranges={config.ranges}
-                onChange={(seat, fn) => update((c) => ({ ...c, ranges: { ...c.ranges, [seat]: fn(c.ranges[seat]) } }))}
-              />
+              <StartingHands ranges={config.ranges} onChange={(fn) => update((c) => ({ ...c, ranges: fn(c.ranges) }))} />
             </div>
             <div style={{ flex: "1 1 280px", minWidth: 0 }}>
               <PostflopPanel config={config} update={update} />

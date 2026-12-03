@@ -1,8 +1,8 @@
 import { STAT_KEYS, type StatKey } from "../poker/stats";
 import type { SeatGroup } from "../poker/types";
-import { rangeFromGroups } from "./groups";
 import { HAND_SET } from "./hands";
 import { type Paint, type Ranges, SEAT_GROUPS } from "./ranges";
+import { styleById, styleRanges } from "./styles";
 
 /** What a team builds. Every team's bot is ConfigBot reading one of these. */
 export interface BotConfig {
@@ -28,20 +28,9 @@ export const LIMITS = {
   aggression: [0, 1], bluff: [0, 1], betSize: [0.25, 1.5], callThreshold: [0, 1], shortStackBB: [0, 30],
 } as const;
 
-/**
- * The starting point every team gets. Deliberately decent, not good. Its hands are set by group,
- * so the builder's hand groups all show one clear choice (none "mixed").
- */
+/** The starting point every team gets. Deliberately decent, not good. Its hands are the Balanced style. */
 export const STARTER_CONFIG: BotConfig = {
-  ranges: {
-    early: rangeFromGroups({ bigPairs: "raise", bigAces: "raise", midPairs: "call" }),
-    middle: rangeFromGroups({ bigPairs: "raise", midPairs: "raise", bigAces: "raise", smallPairs: "call", highCards: "call" }),
-    late: rangeFromGroups({
-      bigPairs: "raise", midPairs: "raise", bigAces: "raise", highCards: "raise",
-      smallPairs: "call", smallAcesSuited: "call", suitedConnectors: "call",
-    }),
-    blinds: rangeFromGroups({ bigPairs: "raise", midPairs: "raise", bigAces: "raise", smallPairs: "call", highCards: "call", smallAcesSuited: "call" }),
-  },
+  ranges: styleRanges(styleById("balanced")),
   aggression: { flop: 0.6, turn: 0.5, river: 0.4 },
   bluff: 0.15,
   betSize: 0.66,

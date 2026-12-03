@@ -34,10 +34,10 @@ test("progress reaches the total", () => {
 });
 
 test("coach notes react to the stats", () => {
-  const c = { ...blankCounters(), hands: 1000, vpip: 100, pfr: 90, bets: 50, calls: 200, folds: 100, facedBet: 150, showdowns: 50, showdownWins: 30 };
+  const c = { ...blankCounters(), hands: 1000, vpip: 80, pfr: 70, bets: 50, calls: 200, folds: 100, facedBet: 150, showdowns: 50, showdownWins: 30 };
   const base = { games: 100, players: 5, winRate: 0.2, avgFinish: 3, placeCounts: [20, 20, 20, 20, 20] };
   const notes = coachNotes({ ...base, stats: lineOf(c) }, STARTER_CONFIG);
-  assert.ok(notes.some((n) => n.text.startsWith("You play only 10% of hands")));
+  assert.ok(notes.some((n) => n.text.startsWith("You play only 8% of hands")));
   assert.ok(notes.some((n) => n.setting === "aggression"));
 
   const survivor = coachNotes({ ...base, stats: lineOf({ ...c, vpip: 250, pfr: 200 }), winRate: 0.05, avgFinish: 2.2, placeCounts: [5, 60, 20, 10, 5] }, STARTER_CONFIG);

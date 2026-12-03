@@ -52,7 +52,7 @@ Draft, Nov 24 2026. Builds on the original [Poker Tech Dev Plan](https://app.not
 | Winner | After lock, simulate 2,000 tournaments from a seed picked live in the room. Most wins takes it, ties go to the better average finish. The projector plays one featured tournament while the leaderboard fills in | One tournament is too luck-heavy to pick a winner from, but the live show stays. Average finish rewards a bot that folds nearly everything (open question 6) |
 | Stack | Next.js 16 + TypeScript on Vercel, Upstash Redis for state (same as the escape room) | One language, a known deploy, no VPS |
 | Where sims run | In the browser, in Web Workers. Tests on each team's laptop. Scrimmages and the final on the projector laptop | 20 teams testing at once costs the server nothing. No job queue, no load test |
-| Starting hands | Chosen by 9 hand-type groups (Big pairs, Ace with a big card, Suited connectors, ..., Everything else), each set to Raise, Call or Fold per seat. Underneath, a group still sets each of its hands, so the bot and saved configs didn't change | The 13x13 range chart was hard to read for people new to poker. Groups were the pick of three mockups (canvas page "Range grid options") |
+| Starting hands | First one question: Picky, Balanced or Loose, which sets all four seats (stricter early, looser late; Balanced is the starter bot). A meter says how often the bot plays ("about 1 in 6 hands") and warns under 10% or over 45%, the same limits as the coach notes. "Deal another hand" shows what the bot does with a random hand from each seat. Fine-tuning is folded away: 9 hand-type groups, strongest first, each set to Raise, Call or Fold per seat. Underneath, a group still sets each of its hands, so the bot and saved configs didn't change | The 13x13 range chart was hard to read for people new to poker, and 36 group choices (4 seats x 9 groups) was still a lot to start with. Groups were the pick of three mockups (canvas page "Range grid options"); the style picker was mocked up in chat Dec 2. In 400-game test runs all three styles win 18-21% of games against the house bots, so none is a trap |
 | Lessons | Optional, for people new to poker. Nothing in the builder is locked behind them | Teams who know poker shouldn't have to sit through lessons to build |
 | Look | "Robot Card Club": thick ink outlines, hard shadows, a robot face per bot, KTP blue `#234B89` with tomato and sunflower accents. Bricolage Grotesque headings, DM Sans body. Mockups: [UI directions canvas](https://claude.ai/artifact/TDUdQ59XtQwvpxce548ELK), row C | The most approachable for a mixed crowd, and its high contrast reads well on a projector |
 
@@ -81,7 +81,7 @@ The GM moves the event through phases. The server owns the phase and the lock ti
 | --- | --- | --- |
 | `/` | teams | Join code login, then home: phase, countdown, lesson progress, last scrimmage place |
 | `/learn/[n]` | teams | One lesson: example hand or diagram, then one interactive check |
-| `/build` | teams | Builder on the left (starting-hand groups, sliders, rules), test runner and results on the right |
+| `/build` | teams | Builder on the left (starting-hand style, then optional groups by seat, sliders, rules), test runner and results on the right |
 | `/screen` | projector | Changes with the phase: countdown, scrimmage standings, final playback, podium |
 | `/gm` | game masters | Roster and codes, phase and timer controls, lock, run scrimmage, enter seed, run final |
 
@@ -167,7 +167,7 @@ The 8 lessons from the dev plan, about 2-3 minutes each: one diagram or example 
 | --- | --- |
 | 1. How a hand works | the basics: blinds, streets, showdown, hand rankings |
 | 2. Position | seat tabs for starting hands |
-| 3. Starting hands | the 9 hand groups and Raise, Call or Fold |
+| 3. Starting hands | the style picker, the 9 hand groups and Raise, Call or Fold |
 | 4. Equity and pot odds | call threshold |
 | 5. Aggression and bluffing | aggression per street, bluff frequency |
 | 6. Bet sizing | bet size |

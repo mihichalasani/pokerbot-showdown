@@ -30,7 +30,7 @@ export function Body() {
             </li>
           ))}
         </ul>
-        <Tip>your bot&apos;s starting hands have one tab per seat group, so it can play tight early and loose late.</Tip>
+        <Tip>every starting-hand style in the builder already plays tighter early and looser late. To change that yourself, open Fine-tune by seat: it has one tab per seat group.</Tip>
       </Section>
     </>
   );

@@ -18,7 +18,7 @@ export function Body() {
         </P>
       </Section>
       <Section title="Hands come in groups">
-        <P>In the builder you choose by group, the way players talk about hands:</P>
+        <P>The builder sorts hands into groups, the way players talk about them, strongest first:</P>
         <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 6 }}>
           {HAND_GROUPS.map((g) => (
             <li key={g.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 10px" }}>
@@ -29,8 +29,16 @@ export function Body() {
           ))}
         </ul>
       </Section>
+      <Section title="Pick a style first">
+        <P>
+          The builder starts with one question: how picky is your bot? <strong>Picky</strong> plays only great hands, <strong>Balanced</strong> plays
+          strong hands early and more from late seats, and <strong>Loose</strong> plays lots of hands. A style sets all four seats at once, and all
+          three can win.
+        </P>
+        <P>Under it, a meter shows how often your bot plays, and <strong>Deal another hand</strong> shows what it does with a random hand from each seat.</P>
+      </Section>
       <Section title="Raise, call or fold">
-        <P>For each group, and for each seat, pick what your bot does. <strong>Raise</strong> opens with a raise, and re-raises once if someone raised first. <strong>Call</strong> joins in cheaply, or calls a single raise. <strong>Fold</strong> gives the hand up.</P>
+        <P>Want more control? Open <strong>Fine-tune by seat</strong> and pick what your bot does for each group, one seat at a time. <strong>Raise</strong> opens with a raise, and re-raises once if someone raised first. <strong>Call</strong> joins in cheaply, or calls a single raise. <strong>Fold</strong> gives the hand up.</P>
         <Tip>big pairs and an ace with a big card win most often, so raise them. Small pairs and suited connectors are cheap tries: worth calling with from late seats, where you see what everyone else did first.</Tip>
       </Section>
     </>

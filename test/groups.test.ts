@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { STARTER_CONFIG } from "../lib/bot/config";
-import { GROUP_PRESETS, groupById, groupOf, groupState, HAND_GROUPS, rangeFromGroups, setGroup } from "../lib/bot/groups";
+import { dealtText, groupById, handsText, groupOf, groupState, groupStrength, HAND_GROUPS, rangeFromGroups, setGroup } from "../lib/bot/groups";
 import { ALL_HANDS } from "../lib/bot/hands";
-import { playShare, SEAT_GROUPS } from "../lib/bot/ranges";
+import { SEAT_GROUPS } from "../lib/bot/ranges";
 
 test("every one of the 169 hands is in exactly one group", () => {
   const all = HAND_GROUPS.flatMap((g) => g.hands);
@@ -33,8 +33,17 @@ test("the starter bot shows one clear choice per group in every seat", () => {
   }
 });
 
-test("quick fills go from tight to loose", () => {
-  const shares = GROUP_PRESETS.map((p) => playShare(rangeFromGroups(p.choices)));
-  assert.deepEqual(GROUP_PRESETS.map((p) => p.name), ["Tight", "Medium", "Loose"]);
-  assert.ok(shares[0] < shares[1] && shares[1] < shares[2], shares.join(" "));
+test("groups are listed strongest first, with Everything else last", () => {
+  const listed = HAND_GROUPS.slice(0, -1).map(groupStrength);
+  assert.deepEqual(listed, [...listed].sort((a, b) => b - a));
+  assert.equal(HAND_GROUPS[0].id, "bigPairs");
+  assert.equal(HAND_GROUPS.at(-1)!.id, "rest");
+});
+
+test("how often a group is dealt, in plain words", () => {
+  assert.equal(dealtText(groupById("bigPairs")), "1 in 44 hands");
+  assert.equal(dealtText(groupById("highCards")), "1 in 14 hands");
+  assert.equal(dealtText(groupById("rest")), "7 in 10 hands");
+  assert.equal(handsText(0.95), "10 in 10 hands");
+  assert.equal(handsText(0.17), "1 in 6 hands");
 });

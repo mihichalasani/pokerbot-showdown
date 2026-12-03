@@ -14,7 +14,7 @@ export type HelpTopic = "ranges" | "aggression" | "bluff" | "betSize" | "callThr
 export const SETTING_HELP: Record<HelpTopic, SettingHelp> = {
   ranges: {
     title: "Starting hands",
-    what: "Which two-card starting hands your bot plays from each seat, set one group at a time. Raise: open with a raise, and re-raise once if someone raised first. Call: join in cheaply, or call a single raise. Fold: give the hand up.",
+    what: "Which two-card starting hands your bot plays. Pick a style (Picky, Balanced or Loose) to set every seat at once, or fine-tune one hand group and one seat at a time. Raise: open with a raise, and re-raise once if someone raised first. Call: join in cheaply, or call a single raise. Fold: give the hand up.",
     tradeoff: "Play too few hands and the blinds eat you. Play too many and weak hands lose big pots after the flop.",
     example: "From the late seat, two high cards like K-J are often worth a raise. From an early seat, with several players still to act, they're often a fold.",
     lesson: 3,

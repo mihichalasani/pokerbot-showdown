@@ -1,4 +1,5 @@
 import { ALL_HANDS, combos, TOTAL_COMBOS } from "./hands";
+import { PREFLOP_EQUITY } from "./preflopEquity";
 import type { Paint } from "./ranges";
 
 // Starting hands grouped the way people talk about them. The builder sets Raise, Call or Fold per
@@ -34,9 +35,13 @@ const LISTED: HandGroup[] = [
 const listed = new Set(LISTED.flatMap((g) => g.hands));
 const rest = ALL_HANDS.filter((h) => !listed.has(h));
 
-/** Every one of the 169 starting hands is in exactly one group. */
+/** A group's average equity against one random hand, weighted by how often each hand is dealt. */
+export const groupStrength = (g: { hands: string[] }) =>
+  g.hands.reduce((n, h) => n + combos(h) * PREFLOP_EQUITY[h], 0) / g.hands.reduce((n, h) => n + combos(h), 0);
+
+/** Every one of the 169 starting hands is in exactly one group. Strongest first, "Everything else" last. */
 export const HAND_GROUPS: HandGroup[] = [
-  ...LISTED,
+  ...[...LISTED].sort((a, b) => groupStrength(b) - groupStrength(a)),
   { id: "rest", name: "Everything else", examples: `like 7-2, J-4, 9-3: ${rest.length} kinds of hands`, cards: "7s 2h", hands: rest },
 ];
 
@@ -72,15 +77,8 @@ export function setGroup(range: Record<string, Paint>, g: HandGroup, choice: Cho
 /** Share of all 1,326 two-card combos a group stands for. */
 export const groupShare = (g: HandGroup) => g.hands.reduce((n, h) => n + combos(h), 0) / TOTAL_COMBOS;
 
-/** Quick fills for one seat in the builder. */
-export const GROUP_PRESETS: { name: string; choices: Partial<Record<GroupId, Choice>> }[] = [
-  { name: "Tight", choices: { bigPairs: "raise", bigAces: "raise", midPairs: "call" } },
-  { name: "Medium", choices: { bigPairs: "raise", midPairs: "raise", bigAces: "raise", smallPairs: "call", highCards: "call", smallAcesSuited: "call" } },
-  {
-    name: "Loose",
-    choices: {
-      bigPairs: "raise", midPairs: "raise", bigAces: "raise", highCards: "raise", smallPairs: "call",
-      smallAcesSuited: "call", smallAcesMixed: "call", suitedConnectors: "call",
-    },
-  },
-];
+/** A share of hands in plain words: "1 in 14 hands", "7 in 10 hands". */
+export const handsText = (share: number) => (share >= 0.5 ? `${Math.round(share * 10)} in 10 hands` : `1 in ${Math.round(1 / share)} hands`);
+
+/** How often a group is dealt, in plain words. */
+export const dealtText = (g: HandGroup) => handsText(groupShare(g));
