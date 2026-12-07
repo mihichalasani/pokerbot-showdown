@@ -1,0 +1,2 @@
+# Never upload local env files (secrets, the GM key) to Vercel.
+.env*

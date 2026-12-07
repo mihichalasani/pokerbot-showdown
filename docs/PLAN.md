@@ -42,6 +42,8 @@ Draft, Nov 24 2026. Builds on the original [Poker Tech Dev Plan](https://app.not
 - Lessons are optional (changed Nov 24, see Decisions): every setting is open from the start, passing a check just adds a check mark, and each setting's `?` links to the lesson that explains it. Teams log straight into the builder, which mentions the lessons until they've done one. The first version locked settings behind lessons; that was removed.
 - The help text and coach notes were already in from M2.
 
+**Deployed Dec 6** to https://pokerbot-showdown.vercel.app with Upstash Redis (free, `iad1`). Smoke-tested live through the API: GM adds a team, the team logs in and saves, the GM sees the save, the team is deleted. See the README's Deploying section.
+
 ## Decisions so far
 
 | Question | Decision | Why |

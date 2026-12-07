@@ -14,6 +14,8 @@ const REDIS_TIMEOUT_MS = 5_000;
 
 /** Run Redis commands in order and return each result. */
 export async function redis(...commands: Arg[][]): Promise<unknown[]> {
+  // On Vercel each request can land on a different server, so memory would lose teams between clicks.
+  if (STORE_KIND === "memory" && process.env.VERCEL) throw new Error("No Redis on Vercel: add the Upstash integration (README, Deploying)");
   if (STORE_KIND === "memory") return commands.map(memory);
   const r = await fetch(`${REDIS_URL}/pipeline`, {
     method: "POST", cache: "no-store", signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),

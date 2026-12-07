@@ -1,4 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
+import { configKeys } from "./configs";
+import { progressKey } from "./progress";
 import { pairs, redis } from "./store";
 
 export interface Team {
@@ -60,6 +62,7 @@ export async function addTeam(name: string, members: string[]): Promise<Team> {
 export async function removeTeam(id: string): Promise<boolean> {
   const team = await getTeam(id);
   if (!team) return false;
-  await redis(["HDEL", TEAMS, id], ["HDEL", CODES, team.code]);
+  // Its saves and lesson progress go too, so a deleted team leaves nothing behind.
+  await redis(["HDEL", TEAMS, id], ["HDEL", CODES, team.code], ...[...configKeys(id), progressKey(id)].map((k) => ["DEL", k]));
   return true;
 }

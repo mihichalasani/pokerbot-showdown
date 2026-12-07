@@ -3,7 +3,8 @@ import { pairs, redis } from "./store";
 
 // Lessons finished, per team, for the check marks. Lessons are optional and gate nothing.
 // A hash (lesson -> time) so two laptops finishing at once can't overwrite each other.
-const key = (team: string) => `pbs:progress:${team}`;
+export const progressKey = (team: string) => `pbs:progress:${team}`;
+const key = progressKey;
 
 export async function getProgress(team: string): Promise<number[]> {
   const [raw] = await redis(["HGETALL", key(team)]);

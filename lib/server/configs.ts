@@ -15,6 +15,8 @@ export type VersionMeta = Omit<ConfigVersion, "config">;
 const KEEP_VERSIONS = 50;
 const listKey = (team: string) => `pbs:cfg:${team}`;   // list, newest first
 const counterKey = (team: string) => `pbs:cfgv:${team}`;
+/** Every key holding a team's saves, for deleting the team. */
+export const configKeys = (team: string) => [listKey(team), counterKey(team)];
 
 export async function latestConfig(team: string): Promise<ConfigVersion | null> {
   const [raw] = await redis(["LINDEX", listKey(team), 0]);
