@@ -39,7 +39,9 @@ function memory([op, key, ...args]: Arg[]): unknown {
   const a = args.map(String);
   switch (String(op).toUpperCase()) {
     case "GET": return (mem.get(k) as string | undefined) ?? null;
-    case "SET": mem.set(k, a[0]); return "OK";
+    case "SET": // supports NX (only if missing); EX is ignored, since memory is gone on restart anyway
+      if (a.includes("NX") && mem.has(k)) return null;
+      mem.set(k, a[0]); return "OK";
     case "DEL": return mem.delete(k) ? 1 : 0;
     case "INCR": { const n = Number(mem.get(k) ?? 0) + 1; mem.set(k, String(n)); return n; }
     case "HGET": return hash(k).get(a[0]) ?? null;
