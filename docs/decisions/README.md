@@ -24,3 +24,4 @@ Number files sequentially (`0002-short-title.md`) and add them to the index.
 |---|---|---|
 | [0001](0001-agent-conventions.md) | Agents share one rules file, Conventional Commits and one PR template | conventions |
 | [0002](0002-practice-win-rate-interval.md) | Practice win rates use a Wilson score interval | simulation |
+| [0004](0004-chart-contract.md) | The builder and practice reports share a chart contract | strategy chart |
