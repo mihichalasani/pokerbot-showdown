@@ -10,7 +10,7 @@ const urlVar = Object.keys(process.env).find((k) => k.endsWith("KV_REST_API_URL"
 const REDIS_URL = urlVar && process.env[urlVar];
 const REDIS_TOKEN = urlVar && process.env[urlVar.replace(/URL$/, "TOKEN")];
 export const STORE_KIND: "redis" | "memory" = REDIS_URL && REDIS_TOKEN ? "redis" : "memory";
-const REDIS_TIMEOUT_MS = 5_000;
+export const REDIS_TIMEOUT_MS = 5_000;
 
 /** Run Redis commands in order and return each result. */
 export async function redis(...commands: Arg[][]): Promise<unknown[]> {

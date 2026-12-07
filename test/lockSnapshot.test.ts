@@ -4,12 +4,14 @@ import { type BotConfig, STARTER_CONFIG } from "../lib/bot/config";
 import { INITIAL_EVENT, lockTime } from "../lib/event";
 import { saveConfig } from "../lib/server/configs";
 import { applyAction } from "../lib/server/event";
-import { configsForRun } from "../lib/server/lockSnapshot";
+import { configsForRun, SETTLE_MS, settleDelay } from "../lib/server/lockSnapshot";
 import { addTeam } from "../lib/server/teams";
 
 const MIN = 60_000;
 const withBluff = (bluff: number): BotConfig => ({ ...STARTER_CONFIG, bluff });
-const playing = async (teamId: string, lockedAt: number | null) => (await configsForRun([teamId], lockedAt))[0];
+/** Looks up as if the GM clicked Run well after the lock, so tests never wait. */
+const playing = async (teamId: string, lockedAt: number | null) =>
+  (await configsForRun([teamId], lockedAt, (lockedAt ?? 0) + SETTLE_MS))[0];
 
 test("lock time: the GM's lock, or the end of the clock, or none while building", () => {
   const building = { ...INITIAL_EVENT, phase: "build" as const, buildStartedAt: 0, buildEndsAt: 60 * MIN };
@@ -38,6 +40,22 @@ test("a save in flight at the lock can't change the snapshot between runs (memor
   const secondRun = await playing(team.id, lockedAt);
   assert.equal(firstRun, null);
   assert.equal(secondRun, null, "the second run plays what the first one did");
+});
+
+test("a save stamped before the lock but written after it still counts, every run (memory store)", async () => {
+  const team = await addTeam("Late write", ["A"]);
+  await saveConfig(team.id, withBluff(0.1), 80);
+  const lockedAt = 100;
+  await saveConfig(team.id, withBluff(0.2), 99); // accepted before the lock, landed after it, before the first Run
+  assert.equal((await playing(team.id, lockedAt))?.config.bluff, 0.2);
+  assert.equal((await playing(team.id, lockedAt))?.config.bluff, 0.2);
+});
+
+test("the snapshot waits until saves stamped before the lock have landed", () => {
+  assert.equal(settleDelay(100, 100), SETTLE_MS, "Run clicked right at the lock waits the full settle time");
+  assert.equal(settleDelay(100, 100 + SETTLE_MS - 1), 1);
+  assert.equal(settleDelay(100, 100 + SETTLE_MS), 0, "minutes later, as usual, no wait");
+  assert.ok(SETTLE_MS > 5_000, "longer than the Redis timeout");
 });
 
 test("Lock after the clock ran out, or a second Lock, keeps the first cutoff (memory store)", async () => {
