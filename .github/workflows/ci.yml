@@ -1,8 +1,8 @@
 name: CI
 
 on:
+  # Every PR, including stacked PRs that target another PR's branch.
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
