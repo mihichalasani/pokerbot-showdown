@@ -9,6 +9,9 @@ export const CATEGORY_NAMES = [
   "Flush", "Full house", "Four of a kind", "Straight flush",
 ] as const;
 
+// Ranks that make up the hand, excluding tie-breaking kickers. A flush uses all five.
+const MADE_RANK_COUNTS = [0, 1, 2, 1, 1, 5, 2, 1, 1] as const;
+
 const counts = new Int8Array(13);
 const suitMasks = new Int32Array(4);
 const suitCounts = new Int8Array(4);
@@ -83,3 +86,9 @@ export function evaluate(cards: ArrayLike<Card>, n: number = cards.length): numb
 
 export const categoryOf = (value: number) => value >> 20;
 export const handName = (value: number) => CATEGORY_NAMES[value >> 20];
+
+export function madeHandKey(value: number): number {
+  const category = categoryOf(value);
+  const kickerBits = 20 - 4 * MADE_RANK_COUNTS[category];
+  return (value >> kickerBits) << kickerBits;
+}
