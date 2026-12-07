@@ -10,7 +10,7 @@ v2 is built in slices, one at a time. Each slice ends in a check that says it wo
 |---|---|---|
 | Mon Dec 7 (today) | Slice 1, plus audit #4 (test runs) and #3 (final games) | v1 deployable tonight |
 | Mon night to Tue noon | Slices 2 and 3, behind `V2_ENABLED` (off by default) | Slice 2 and 3 checks |
-| Tue morning | Slice 4 lite and slice 5 lite | Their checks |
+| Tue morning | Load test right after the Redis cut (#7) merges, then slice 4 lite and slice 5 lite | Load test under budget, slice 4 and 5 checks |
 | **Tue 3pm** | **Go/no-go** | v2 passes the skill test in sims and a quick 3-person playtest, or we ship with the flag off |
 | Tue evening | Slice 6: dry run, `docs/runbook.md`, freeze, tag, offline backup test | Slice 6 check |
 
@@ -20,8 +20,8 @@ v2 is built in slices, one at a time. Each slice ends in a check that says it wo
 
 | Agent | Owns | Work |
 |---|---|---|
-| Codex | `lib/poker`, `lib/bot`, `lib/sim`, `audit/skill` and their tests | Audit #4 and #3, slice 2, and a types-only PR for `ChartConfig` and per-cell stats first |
-| Claude | `app/`, `components/`, `content/`, `lib/server`, `lib/client` | Slice 1 (minus the engine items), the Redis cut, export and import, slice 3 UI (built on Codex's types once merged), slice 4 lite, slice 5 lite, the `V2_ENABLED` switch in the app. Reviews every Codex PR before its own work |
+| Codex | `lib/poker`, `lib/bot`, `lib/sim`, `audit/skill` and their tests | Audit #4 and #3, `parseRule` (#5), slice 2, and a types-only PR for `ChartConfig` and per-cell stats first |
+| Claude | `app/`, `components/`, `content/`, `lib/server`, `lib/client` | Slice 1 (minus the engine items), the Redis cut, export and import, the test page showing 500-game results (#10), slice 3 UI (built on Codex's types once merged), slice 4 lite, slice 5 lite, the `V2_ENABLED` switch in the app. Reviews every Codex PR before its own work |
 
 Need a change in the other agent's files? Open an issue for them.
 
@@ -57,6 +57,10 @@ The builder for the chart, in plain words, and a report showing chips won or los
 
 ## Tue morning
 
+### Load test
+Right after the Redis cut (#7) merges: `npm run seed -- --teams 16` against a preview deploy, with builders open, while watching Upstash's command counter. Record the number in the PR. If it's over budget there's still time to fix it.
+
+
 ### 4. Scrimmages vs the room (lite)
 - Scrimmages run on `/gm` with the existing runner. No backend worker or Postgres before the event.
 - Private per-team reports.
@@ -78,6 +82,8 @@ Dry run, `docs/runbook.md`, freeze, tag, offline backup test.
 
 ## After the event
 
+If we're ahead at Tuesday's go/no-go, the first one back is **same-deal version compare**: it's the biggest help for making changes feel real.
+
 Moved here from slice 4 and 5, or because they won't fit by Tuesday noon:
 - A backend sim worker, a job table and Postgres; "test vs the room" on the server.
 - A nemesis line on the scouting card: the opponent who took the most chips from you, and their tendency.
@@ -85,7 +91,6 @@ Moved here from slice 4 and 5, or because they won't fit by Tuesday noon:
 - Same-deal version compare: a new version and the old one play identical deals, so the ± range is tight enough to show small real gains.
 - A version timeline: each saved version's scrimmage result, labeled with what changed.
 - The team's chart cell shown on the projector when it decides a big pot.
-- A load test of 20 teams x 2 laptops against a preview deploy.
 
 ## Parked
 
