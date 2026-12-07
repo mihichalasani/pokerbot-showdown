@@ -20,3 +20,12 @@ npm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# audit tool outputs (see audit/README.md)
+/examples.json
+/examples_clean.json
+/hands.json
+/audit/crosscheck/*.json
+/build.png
+/screen.png
+/screen10.png
