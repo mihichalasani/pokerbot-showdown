@@ -4,9 +4,10 @@ Entry point for AI coding agents (Claude Code, Codex) working in **Pokerbot Show
 
 1. [`README.md`](README.md): layout, commands and rules for changes
 2. [`docs/v2-spec.md`](docs/v2-spec.md): what v2 must do, the design rules and the PR checklist
-3. [`docs/audit/pokerbot-showdown-audit.md`](docs/audit/pokerbot-showdown-audit.md): known bugs and risks
-4. [`docs/PLAN.md`](docs/PLAN.md): v1 decisions, schedule and open questions
-5. The [decision records](docs/decisions/README.md) for the code you're touching
+3. [`docs/roadmap.md`](docs/roadmap.md): the slice we're on now, and its check
+4. [`docs/audit/pokerbot-showdown-audit.md`](docs/audit/pokerbot-showdown-audit.md): known bugs and risks
+5. [`docs/PLAN.md`](docs/PLAN.md): v1 decisions, schedule and open questions
+6. The [decision records](docs/decisions/README.md) for the code you're touching
 
 The goal: keep every agent's work aligned, so a PR from one model reads like a PR from the other.
 
@@ -70,9 +71,15 @@ npm run seed -- --teams 8   # fake teams with saved bots, for trying the whole s
 
 ## Working from issues
 
+We work iteratively, one slice of [`docs/roadmap.md`](docs/roadmap.md) at a time.
+
+- **Issues for a slice are written when that slice starts.** Don't file issues for later slices.
+- **No more than about 10 open issues** at once.
+- **File a new issue only when you hit a real problem** (a bug, a risk, a blocking question), not for ideas or tidy-ups. Ideas go in the roadmap's Later section through a PR.
+- **One open PR per agent.** Finish or close it before starting another.
 - Pick an issue in your lane (the spec lists the lanes). Don't touch another lane's files without an issue.
 - Ambiguous? Open an issue labeled `needs-decision` and stop that work. Don't guess. The "Decisions for Jerome and Mihika" in the spec are never decided by an agent.
-- Found a bug or risk outside your issue? Open a new issue for it. Don't fix it in the same PR.
+- A real problem outside your issue gets its own issue. Don't fix it in the same PR.
 - Never merge your own PR. A different model reviews it against the PR checklist in the spec.
 
 ## Do / don't for agents

@@ -13,11 +13,11 @@ For Claude Code, Codex, or a swarm of both. Paste the kickoff prompt below into 
 > Your job is to make strategy matter: a team that understands poker and reads its feedback must beat a team that guesses, and the reason must be visible to them. Robustness and clarity matter more than features.
 >
 > Rules:
-> - Work from GitHub issues. One issue, one branch, one small PR. Never push to `main`.
+> - Work from GitHub issues for the current slice in `docs/roadmap.md`. One issue, one branch, one small PR. One open PR per agent. Never push to `main`.
 > - Every PR includes tests, updates any docs or lesson text it affects, and adds a decision record in `docs/decisions/` for any design choice.
 > - Never merge your own PR. A different agent (Codex reviews Claude, Claude reviews Codex) reviews every PR against the checklist in this spec.
 > - If something is ambiguous, open an issue labeled `needs-decision` and stop that work. Don't guess.
-> - If you find a bug or risk outside your issue, open a new issue for it. Don't fix it in the same PR.
+> - Open a new issue only when you hit a real problem outside your issue. Don't fix it in the same PR.
 > - Run `npm run check` (typecheck, lint, tests, cross-check, skill tests) before opening a PR. Paste the result in the PR.
 
 ---
@@ -34,9 +34,9 @@ For Claude Code, Codex, or a swarm of both. Paste the kickoff prompt below into 
 3. Give agents access:
    - Claude Code: needs the GitHub connection or the repo cloned locally.
    - Codex: connect it to the repo.
-4. Pick the event date. If it's under 1 week away, run Milestones 0 and 1 only.
+4. Pick the event date. The [roadmap](roadmap.md) is worked slice by slice, so whatever is done by then ships.
 
-**Labels:** `bug`, `risk`, `strategy`, `ux`, `test`, `infra`, `lesson`, `needs-decision`, `milestone-0` through `milestone-5`.
+**Labels:** create them as issues need them: `slice-1`, `slice-2` and so on for the slice, plus a kind such as `bug`, `infra` or `needs-decision`.
 
 ---
 
@@ -196,7 +196,7 @@ flowchart LR
 
 | Role | Does | Doesn't |
 |---|---|---|
-| Orchestrator | Turns this spec into issues and milestones, assigns them, tracks progress, writes a daily status note in `docs/status.md` | Write feature code |
+| Orchestrator | Writes the issues for a slice when it starts, assigns them, tracks progress, writes a daily status note in `docs/status.md` | Write feature code, or file issues for later slices |
 | Builders (2-4) | Take one issue each, in the parallel lanes below | Touch another lane's files without an issue |
 | Reviewer | Reviews every PR against the checklist below, runs it locally, and requests changes | Approve its own model's PRs |
 | Balance breaker | Tries to break goals 1-5 and opens issues with evidence | Fix balance itself |
@@ -226,16 +226,9 @@ flowchart LR
 
 ---
 
-## Milestones
+## Roadmap
 
-| # | Milestone | Done when |
-|---|---|---|
-| 0 | Baseline and issues | Audit findings and spec items are filed as issues. The skill tests are written and run against the current version, with results recorded as the baseline to beat |
-| 1 | Event-safety fixes | Audit Tier 1 is done: pay-as-you-go database, bot export and import, lock snapshot, self-hosted fonts, `parseRule` fix, 10-seat projector layout, plain-language reasons |
-| 2 | Strategy model | Hand categories, situations, chart, reads and short-stack grid are in the engine, with house bots rebuilt with clear tendencies. Skill tests 1, 2 and 4 pass in simulation |
-| 3 | Builder and lessons | Chart UI, glossary, rewritten lessons and help text. The beginner reviewer signs off |
-| 4 | Scrimmages and reports | Worker, job table, scrimmage loop, private reports, room tests, visuals. Skill test 3 passes |
-| 5 | Hardening | Final game count picked by the stability test. Load test, browser end-to-end and both playtests pass. Code frozen and tagged, and the backup laptop is tested offline |
+The work is planned in slices, each ending in a check: see [`roadmap.md`](roadmap.md).
 
 ---
 
@@ -243,7 +236,7 @@ flowchart LR
 
 Agents open these as `needs-decision` issues. Don't let agents decide them.
 
-1. The event date, which decides whether Milestones 2-5 happen before it
+1. ~~The event date~~ Week of Dec 7, 2026; slices ship as they're done. Plan for 4 to 16 teams (guess 10)
 2. The exact hand-category and bet-size definitions, after agents propose them with data
 3. Scrimmage frequency and length
 4. Whether house bots appear at all after the first scrimmage
