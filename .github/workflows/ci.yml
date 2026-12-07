@@ -38,6 +38,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           types: ${{ env.COMMIT_TYPES }}
+          # Allow a stack marker before the conventional title: "[2/3] fix(gm): ...".
+          headerPattern: '^(?:\[\d+/\d+\] )?(\w*)(?:\(([\w$.\-*/ ]*)\))?: (.*)$'
+          headerPatternCorrespondence: type, scope, subject
 
   commit-lint:
     name: Commit Message Lint
