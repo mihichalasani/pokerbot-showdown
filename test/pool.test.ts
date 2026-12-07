@@ -2,13 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { STARTER_CONFIG } from "../lib/bot/config";
 import { HOUSE_BOTS } from "../lib/bot/house";
+import { FINAL_GAMES } from "../lib/sim/formats";
 import { mergeParts, runPart, splitGames } from "../lib/sim/pool";
 import { playGame, runSeries, typicalGame } from "../lib/sim/series";
 
 const contenders = [{ name: "Starter", config: STARTER_CONFIG }, ...HOUSE_BOTS.map((b) => ({ name: b.name, config: b.config }))];
 
 test("splitGames covers every game exactly once", () => {
-  for (const [total, workers] of [[2000, 7], [10, 3], [5, 8], [1, 1]] as const) {
+  assert.equal(FINAL_GAMES, 20_000);
+  for (const [total, workers] of [[FINAL_GAMES, 7], [10, 3], [5, 8], [1, 1]] as const) {
     const slices = splitGames(total, workers);
     assert.equal(slices.reduce((a, s) => a + s.games, 0), total);
     slices.forEach((s, i) => assert.equal(s.firstGame, i === 0 ? 0 : slices[i - 1].firstGame + slices[i - 1].games));
