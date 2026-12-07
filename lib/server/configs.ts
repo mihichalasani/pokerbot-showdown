@@ -1,5 +1,6 @@
 import type { TeamConfig } from "@/lib/bot/teamConfig";
-import { GATE_KEY, SAVE_IF_OPEN } from "./saveGate";
+import { EVENT_KEY } from "./event";
+import { SAVE_IF_OPEN } from "./saveGate";
 import { redis, runScript } from "./store";
 
 // Every save is a new version. Teammates on two laptops both push versions; the latest one wins,
@@ -35,7 +36,7 @@ export async function latestMeta(team: string): Promise<VersionMeta | null> {
  * `testClock` sets the save time in the memory store, for tests; Redis always uses its own clock.
  */
 export async function saveConfig(team: string, config: TeamConfig, testClock?: number): Promise<VersionMeta | null> {
-  const result = await runScript(SAVE_IF_OPEN, [GATE_KEY, counterKey(team), listKey(team)], [JSON.stringify(config), KEEP_VERSIONS, testClock ?? ""]);
+  const result = await runScript(SAVE_IF_OPEN, [EVENT_KEY, counterKey(team), listKey(team)], [JSON.stringify(config), KEEP_VERSIONS, testClock ?? ""]);
   if (!result) return null;
   const [v, savedAt] = (result as unknown[]).map(Number);
   return { v, savedAt };

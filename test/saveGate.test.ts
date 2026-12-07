@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { type BotConfig, STARTER_CONFIG } from "../lib/bot/config";
 import { INITIAL_EVENT, lockTime } from "../lib/event";
 import { latestConfig, saveConfig } from "../lib/server/configs";
-import { applyAction } from "../lib/server/event";
-import { gateValue } from "../lib/server/saveGate";
+import { applyAction, EVENT_KEY } from "../lib/server/event";
+import { redis } from "../lib/server/store";
 import { addTeam } from "../lib/server/teams";
 
 const MIN = 60_000;
@@ -18,13 +18,19 @@ test("lock time: the GM's lock, or the end of the clock, or none while building"
   assert.equal(lockTime(INITIAL_EVENT, 0), null, "never built, never locked");
 });
 
-test("the gate is open before building, open until the clock's end while building, closed once locked", () => {
-  assert.equal(gateValue(INITIAL_EVENT, 0), "open");
-  assert.equal(gateValue({ ...INITIAL_EVENT, phase: "learn" }, 0), "open");
-  assert.equal(gateValue(building, 30 * MIN), String(60 * MIN));
-  assert.equal(gateValue(building, 60 * MIN), "closed", "the clock already ran out");
-  assert.equal(gateValue({ ...building, phase: "locked", lockedAt: 45 * MIN }, 45 * MIN), "closed");
-  assert.equal(gateValue({ ...building, phase: "final" }, 30 * MIN), "closed");
+test("the event JSON has the exact shape the Redis save script reads", () => {
+  // The Lua copy of isLocked matches '"phase":"<word>"' and '"buildEndsAt":<digits>'.
+  const locked = JSON.stringify({ ...building, phase: "locked", lockedAt: 45 * MIN });
+  assert.match(locked, /"phase":"locked"/);
+  assert.match(JSON.stringify(building), /"buildEndsAt":3600000[,}]/);
+  assert.doesNotMatch(JSON.stringify(INITIAL_EVENT), /"buildEndsAt":\d/, "null end time: the script treats it as no clock");
+});
+
+test("an event locked before this change, with no other lock record, still refuses saves (memory store)", async () => {
+  const team = await addTeam("Upgraded", ["A"]);
+  await redis(["SET", EVENT_KEY, JSON.stringify({ ...building, phase: "locked", lockedAt: 45 * MIN, buildEndsAt: 45 * MIN })]);
+  assert.equal(await saveConfig(team.id, withBluff(0.2), 46 * MIN), null);
+  await applyAction({ type: "reset" }, 0);
 });
 
 test("once locked, a save is refused whatever time it was stamped with (memory store)", async () => {
