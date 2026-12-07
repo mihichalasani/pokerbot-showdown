@@ -3,6 +3,7 @@ import { type HouseBot, houseBot } from "../bot/house";
 import { STARTING_STACK } from "../poker/blinds";
 import { lineOf, type StatLine } from "../poker/stats";
 import type { HandLog } from "../poker/tournament";
+import type { ChartCellStats } from "./chartCellStats";
 import { type CoachNote, coachNotes } from "./coach";
 import { TEST_GAMES } from "./formats";
 import { mergeParts, runPart, type PoolJob, type PoolResult } from "./pool";
@@ -46,6 +47,7 @@ export interface TestResult {
   stats: StatLine;
   notes: CoachNote[];
   sample: SampleGame;
+  cellStats?: ChartCellStats[];
 }
 
 export function testPoolJob(req: TestRequest): PoolJob {
