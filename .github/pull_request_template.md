@@ -2,7 +2,9 @@
 
 **Status:** Ready for review
 **What:** one sentence on what this PR does, and the issue it closes (`Closes #N`).
-**Next:** who does what next.
+**Next:** who does what next (only Jerome or Mihika merge).
+
+Stacked? Title it `[1/3] ...` and target the PR below it.
 
 <details><summary>Details</summary>
 

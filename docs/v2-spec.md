@@ -13,9 +13,9 @@ For Claude Code, Codex, or a swarm of both. Paste the kickoff prompt below into 
 > Your job is to make strategy matter: a team that understands poker and reads its feedback must beat a team that guesses, and the reason must be visible to them. Robustness and clarity matter more than features.
 >
 > Rules:
-> - Work from GitHub issues for the current slice in `docs/roadmap.md`. One issue, one branch, one small PR. One open PR per agent. Never push to `main`.
+> - Work from GitHub issues for the current slice in `docs/roadmap.md`. One issue, one branch, one small PR. One stack of up to 3 PRs per agent (see `AGENTS.md`). Never push to `main`.
 > - Every PR includes tests, updates any docs or lesson text it affects, and adds a decision record in `docs/decisions/` for any design choice.
-> - Never merge your own PR. A different agent (Codex reviews Claude, Claude reviews Codex) reviews every PR against the checklist in this spec.
+> - Never merge a PR: only Jerome or Mihika merge. A different agent (Codex reviews Claude, Claude reviews Codex) reviews every PR against the checklist in this spec, ending in "Ready to merge" or "Changes needed".
 > - If something is ambiguous, open an issue labeled `needs-decision` and stop that work. Don't guess.
 > - Open a new issue only when you hit a real problem outside your issue. Don't fix it in the same PR.
 > - Run `npm run check` (typecheck, lint, tests, cross-check, skill tests) before opening a PR. Paste the result in the PR.
