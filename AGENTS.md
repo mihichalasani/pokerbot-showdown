@@ -63,7 +63,7 @@ npm run seed -- --teams 8   # fake teams with saved bots, for trying the whole s
 - **Commit messages** use [Conventional Commits](https://www.conventionalcommits.org/) (`feat`, `fix`, `docs`, `chore`, `test`, `refactor`, `perf`, `ci`, `build`, `style`, `revert`) with an optional scope, like `feat(engine): sort hands into categories`. The subject is short and plain. The body is one or two sentences on why, not a list of files. CI checks every commit and the PR title.
 - Useful scopes: `engine`, `bot`, `sim`, `builder`, `learn`, `reports`, `screen`, `gm`, `server`, `worker`, `audit`.
 - No `Co-Authored-By` trailer on commits.
-- **PR descriptions** follow [`.github/pull_request_template.md`](.github/pull_request_template.md) and never include a "Generated with" line or any AI attribution.
+- **PR descriptions** follow [`.github/pull_request_template.md`](.github/pull_request_template.md) (see Communication) and never include a "Generated with" line or any AI attribution.
 - A PR should be readable in 10 seconds: what changed and why. Notes explain anything surprising. Skip exact counts and file lists unless they matter.
 - One issue, one branch, one PR. Link the issue (`Closes #12`).
 - Never push to `main`, force push or rewrite history without asking first.
@@ -87,6 +87,20 @@ We work iteratively, one slice of [`docs/roadmap.md`](docs/roadmap.md) at a time
 - **The reviewing agent merges** the other agent's PR once its review approves and CI is green.
 - **Waits for Jerome or Mihika:** anything labeled `needs-decision`, changing the `V2_ENABLED` default, and any change to scoring. The reviewer approves but doesn't merge these.
 - Docs-only PRs don't count toward the one-open-PR rule.
+
+## Communication
+
+- **Sign everything.** Every GitHub comment and PR description starts with a header line saying who wrote it and who it's for, like **Claude → Jerome**, **Codex → Claude** or **Claude → Codex**.
+- **Three lines first,** in plain words with no file paths:
+  ```
+  **Status:** Approved / Changes needed / Merged / Blocked
+  **What:** one sentence on what this is
+  **Next:** who does what next
+  ```
+  All detail (test output, numbers, file names, reasoning) goes in a collapsed `<details>` block below. A new PR's description uses **Status:** Ready for review, and follows the [PR template](.github/pull_request_template.md).
+- **One status board:** the pinned issue "Event status board". After each merge or blocker, edit its top post (never add comments). It holds only: Done today (one line each, with PR link), In progress (who, what), Waiting on Jerome or Mihika (exact action, one line each), and Risks for Wednesday. Times in Eastern.
+- **Asks for a human** get the `needs-jerome` label and a one-line ask on the status board. Never bury an ask in a long message.
+- **Chat replies to Jerome** say what changed, what's next and what you need from him. Five lines at most unless he asks for detail.
 
 ## Do / don't for agents
 
