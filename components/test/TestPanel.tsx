@@ -2,6 +2,7 @@
 
 import { RobotFace } from "@/components/RobotFace";
 import { HOUSE_BOTS, type HouseBot } from "@/lib/bot/house";
+import { TEST_GAMES } from "@/lib/sim/formats";
 
 type Id = HouseBot["id"];
 
@@ -39,7 +40,7 @@ export function TestPanel({ opponents, setOpponents, onRun, running, done, total
         })}
       </div>
       <button type="button" className="btn btn-primary" onClick={onRun} disabled={running} style={{ minHeight: 52, fontFamily: "var(--font-display)", fontSize: 19 }}>
-        {running ? `Playing... ${done} of ${total}` : `Run ${total || 100} games`}
+        {running ? `Playing... ${done} of ${total}` : `Run ${(total || TEST_GAMES).toLocaleString("en-US")} games`}
       </button>
       {running && (
         <div role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Test progress" style={{ height: 12, border: "2px solid var(--ink)", borderRadius: 999, overflow: "hidden" }}>

@@ -3,12 +3,26 @@
 import type { TestResult } from "@/lib/sim/testRun";
 import { ordinal } from "./ChipChart";
 
-const pct = (x: number) => `${Math.round(x * 100)}%`;
+const percent = (x: number) => Math.round(x * 100);
+const pct = (x: number) => `${percent(x)}%`;
 const TILE_COLORS = ["#ffe7e1", "#fff3cf", "#e8edff", "#ddf6ea", "#f3e8ff"];
+
+/**
+ * How the win rate compares with an average bot, once luck is allowed for. Green or red only when
+ * the whole luck range is above or below average, so teams don't chase a change that was just luck.
+ */
+const VERDICTS = {
+  above: { background: "#ddf6ea", text: "Better than an average bot, even allowing for luck." },
+  below: { background: "#ffe7e1", text: "Worse than an average bot, even allowing for luck." },
+  close: { background: "#fff3cf", text: "Too close to an average bot to tell apart from luck." },
+};
 
 /** Headline win rate, stat tiles, how often each place happened, and coach notes. */
 export function TestResults({ r }: { r: TestResult }) {
   const fair = 1 / r.players;
+  const { lower, upper, margin } = r.winRate95;
+  // Compared as the whole percents on screen, so "13% to 20%" next to an average of 20% never says "worse".
+  const verdict = percent(lower) > percent(fair) ? VERDICTS.above : percent(upper) < percent(fair) ? VERDICTS.below : VERDICTS.close;
   const tiles = [
     { label: "Hands played", value: pct(r.stats.vpip) },
     { label: "Raises before the flop", value: pct(r.stats.pfr) },
@@ -21,11 +35,17 @@ export function TestResults({ r }: { r: TestResult }) {
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <div style={{ padding: "12px 14px", border: "var(--line)", borderRadius: 16, background: r.winRate >= fair ? "#ddf6ea" : "#ffe7e1" }}>
+      <div style={{ padding: "12px 14px", border: "var(--line)", borderRadius: 16, background: verdict.background, display: "grid", gap: 4 }}>
         <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 30, lineHeight: 1.1 }}>
           Won {r.wins} of {r.games}
         </div>
-        <div style={{ fontSize: 14 }}>That&apos;s {pct(r.winRate)}. An average bot at this table wins {pct(fair)}.</div>
+        <div style={{ fontSize: 14 }}>
+          That&apos;s {pct(r.winRate)}, give or take {pct(margin)}. An average bot at this table wins {pct(fair)}.
+        </div>
+        <div style={{ fontSize: 14, fontWeight: 700 }}>{verdict.text}</div>
+        <div className="muted" style={{ fontSize: 13 }}>
+          Give or take: luck alone could put this bot anywhere from {pct(lower)} to {pct(upper)}. A change that moves your result by less than that might just be luck.
+        </div>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
