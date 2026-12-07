@@ -26,7 +26,7 @@ v2 is built in slices, one at a time. Each slice ends in a check that says it wo
 Need a change in the other agent's files? Open an issue for them.
 
 **Rules for speed:**
-- Keep PRs small. Merge as soon as review and CI pass.
+- Keep PRs small, so Jerome can merge as soon as review and CI pass. Only Jerome or Mihika merge.
 - Split the work so Codex and Claude never touch the same files.
 - Anything that doesn't fit by Tuesday noon goes to "After the event" below instead of being rushed.
 

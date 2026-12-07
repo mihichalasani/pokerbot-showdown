@@ -66,7 +66,7 @@ npm run seed -- --teams 8   # fake teams with saved bots, for trying the whole s
 - **PR descriptions** follow [`.github/pull_request_template.md`](.github/pull_request_template.md) (see Communication) and never include a "Generated with" line or any AI attribution.
 - A PR should be readable in 10 seconds: what changed and why. Notes explain anything surprising. Skip exact counts and file lists unless they matter.
 - One issue, one branch, one PR. Link the issue (`Closes #12`).
-- Never push to `main`, force push or rewrite history without asking first.
+- Never push to `main`. Never force push or rewrite history, except `--force-with-lease` on your own open stacked PR branch right after a retarget or rebase (see Stacked PRs). Never another agent's branch.
 - Ask before changing anything outside the repo, such as shell config or global installs.
 
 ## Working from issues
@@ -76,17 +76,22 @@ We work iteratively, one slice of [`docs/roadmap.md`](docs/roadmap.md) at a time
 - **Issues for a slice are written when that slice starts.** Don't file issues for later slices.
 - **No more than about 10 open issues** at once.
 - **File a new issue only when you hit a real problem** (a bug, a risk, a blocking question), not for ideas or tidy-ups. Ideas go in the roadmap's Later section through a PR.
-- **One open PR per agent.** Finish or close it before starting another.
-- **Event week:** keep PRs small and merge as soon as review and CI pass. Codex and Claude never touch the same files. What doesn't fit by Tuesday noon goes to the roadmap's "After the event" section, not into a rushed PR.
+- **One stack per agent** (see Stacked PRs). Docs-only PRs don't count.
+- **Event week:** keep PRs small, so Jerome can merge as soon as review and CI pass. Codex and Claude never touch the same files. What doesn't fit by Tuesday noon goes to the roadmap's "After the event" section, not into a rushed PR.
 - **Stay in your own files.** The roadmap's "Who owns what" table says which agent owns which folders. Need a change in the other's? Open an issue for them.
 - **v1 stays shippable.** v2 work sits behind `V2_ENABLED` (off by default) until the go/no-go.
 - Pick an issue in your lane (the spec lists the lanes). Don't touch another lane's files without an issue.
 - Ambiguous? Open an issue labeled `needs-decision` and stop that work. Don't guess. The "Decisions for Jerome and Mihika" in the spec are never decided by an agent.
 - A real problem outside your issue gets its own issue. Don't fix it in the same PR.
-- Never merge your own PR. A different model reviews it against the PR checklist in the spec.
-- **The reviewing agent merges** the other agent's PR once its review approves and CI is green.
-- **Waits for Jerome or Mihika:** anything labeled `needs-decision`, changing the `V2_ENABLED` default, and any change to scoring. The reviewer approves but doesn't merge these.
-- Docs-only PRs don't count toward the one-open-PR rule.
+- **Only Jerome or Mihika merge.** Agents never merge, including each other's PRs.
+- **A review is a signed comment** against the PR checklist in the spec, ending in **Ready to merge** or **Changes needed**. A different model reviews every PR.
+- Anything labeled `needs-decision`, changing the `V2_ENABLED` default, or changing scoring also needs Jerome's or Mihika's decision before the merge.
+
+## Stacked PRs
+
+- An agent may stack up to 3 PRs. Each branches from the PR below it and targets that branch, not `main`.
+- Titles show the place in the stack: `[1/3] ...`, `[2/3] ...`, `[3/3] ...`.
+- Jerome merges bottom-up. After a merge, the author retargets the next PR to `main`, rebases it, and pushes with `--force-with-lease`.
 
 ## Communication
 
