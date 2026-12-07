@@ -52,6 +52,15 @@ export function isLocked(e: EventState, now: number): boolean {
   return p === "locked" || p === "final" || p === "results";
 }
 
+/**
+ * When the lock happened, or null while building is open (or the event never locked).
+ * The GM's Lock sets lockedAt; when the clock just runs out, lockedAt stays null and the lock is buildEndsAt.
+ */
+export function lockTime(e: EventState, now: number): number | null {
+  if (!isLocked(e, now)) return null;
+  return e.lockedAt ?? e.buildEndsAt;
+}
+
 /** What /api/event sends everyone: the event plus what the screens need, never anyone's settings. */
 export interface PublicEvent {
   event: EventState;
