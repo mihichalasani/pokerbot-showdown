@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# Shared conventional-commit type list, used by pr-lint and commit-lint.
+# .pre-commit-config.yaml keeps its own copy (different format); keep the two in step.
+env:
+  COMMIT_TYPES: |-
+    feat
+    fix
+    docs
+    style
+    refactor
+    perf
+    test
+    build
+    ci
+    chore
+    revert
+
+jobs:
+  pr-lint:
+    name: PR Title Lint
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Validate PR title
+        uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: ${{ env.COMMIT_TYPES }}
+
+  commit-lint:
+    name: Commit Message Lint
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full PR history, so every commit in the range can be checked.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install conventional-pre-commit
+        run: pip install "conventional-pre-commit==4.1.0"
+
+      - name: Check each commit message
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          status=0
+          # $COMMIT_TYPES is newline separated; unquoted expansion splits it into one arg per type.
+          for sha in $(git rev-list --no-merges "$BASE_SHA".."$HEAD_SHA"); do
+            msg_file="$(mktemp)"
+            git log -1 --format=%B "$sha" > "$msg_file"
+            echo "::group::$(git log -1 --format='%h %s' "$sha")"
+            if conventional-pre-commit $COMMIT_TYPES "$msg_file"; then
+              echo "OK"
+            else
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $status
+
+  check:
+    name: Typecheck, Lint & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: npm run check
+        run: npm run check
+
+      - name: Build
+        run: npm run build
