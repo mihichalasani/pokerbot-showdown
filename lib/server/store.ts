@@ -10,12 +10,16 @@ const urlVar = Object.keys(process.env).find((k) => k.endsWith("KV_REST_API_URL"
 const REDIS_URL = urlVar && process.env[urlVar];
 const REDIS_TOKEN = urlVar && process.env[urlVar.replace(/URL$/, "TOKEN")];
 export const STORE_KIND: "redis" | "memory" = REDIS_URL && REDIS_TOKEN ? "redis" : "memory";
-export const REDIS_TIMEOUT_MS = 5_000;
+const REDIS_TIMEOUT_MS = 5_000;
+
+/** On Vercel each request can land on a different server, so memory would lose teams between clicks. */
+function refuseMemoryOnVercel() {
+  if (STORE_KIND === "memory" && process.env.VERCEL) throw new Error("No Redis on Vercel: add the Upstash integration (README, Deploying)");
+}
 
 /** Run Redis commands in order and return each result. */
 export async function redis(...commands: Arg[][]): Promise<unknown[]> {
-  // On Vercel each request can land on a different server, so memory would lose teams between clicks.
-  if (STORE_KIND === "memory" && process.env.VERCEL) throw new Error("No Redis on Vercel: add the Upstash integration (README, Deploying)");
+  refuseMemoryOnVercel();
   if (STORE_KIND === "memory") return commands.map(memory);
   const r = await fetch(`${REDIS_URL}/pipeline`, {
     method: "POST", cache: "no-store", signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
@@ -26,6 +30,22 @@ export async function redis(...commands: Arg[][]): Promise<unknown[]> {
     if (x.error) throw new Error(`redis: ${x.error}`);
     return x.result;
   });
+}
+
+/**
+ * A Redis Lua script, for a read-then-write that must happen in one step, plus the same logic for the
+ * memory store. The memory version runs synchronously, so nothing can happen between its commands either.
+ */
+export interface Script {
+  lua: string;
+  inMemory: (keys: string[], args: string[], call: (...command: Arg[]) => unknown) => unknown;
+}
+
+export async function runScript(script: Script, keys: string[], args: Arg[]): Promise<unknown> {
+  refuseMemoryOnVercel();
+  if (STORE_KIND === "memory") return script.inMemory(keys, args.map(String), (...command) => memory(command));
+  const [result] = await redis(["EVAL", script.lua, keys.length, ...keys, ...args]);
+  return result;
 }
 
 // In-memory Redis: just the commands lib/server uses. Kept on globalThis so dev hot reloads don't wipe it.
@@ -39,9 +59,7 @@ function memory([op, key, ...args]: Arg[]): unknown {
   const a = args.map(String);
   switch (String(op).toUpperCase()) {
     case "GET": return (mem.get(k) as string | undefined) ?? null;
-    case "SET": // supports NX (only if missing); EX is ignored, since memory is gone on restart anyway
-      if (a.includes("NX") && mem.has(k)) return null;
-      mem.set(k, a[0]); return "OK";
+    case "SET": mem.set(k, a[0]); return "OK";
     case "DEL": return mem.delete(k) ? 1 : 0;
     case "INCR": { const n = Number(mem.get(k) ?? 0) + 1; mem.set(k, String(n)); return n; }
     case "HGET": return hash(k).get(a[0]) ?? null;
