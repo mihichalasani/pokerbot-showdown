@@ -6,13 +6,14 @@ import { HandSteps } from "@/components/learn/HandSteps";
 import { type CheckProps, MultipleChoice } from "@/components/learn/MultipleChoice";
 import { parseCards } from "@/lib/poker/cards";
 import { evaluate, handName } from "@/lib/poker/evaluate";
+import { FINAL_GAMES } from "@/lib/sim/formats";
 
 export function Body() {
   return (
     <>
       <Section title="The goal">
         <P>Every bot starts a tournament with 1,500 chips. A bot that runs out is out. The last bot with chips wins the tournament.</P>
-        <P>In the final, every bot plays 2,000 tournaments against all the others. The bot that wins the most tournaments wins the event.</P>
+        <P>In the final, every bot plays {FINAL_GAMES.toLocaleString("en-US")} tournaments against all the others. The bot that wins the most tournaments wins the event.</P>
       </Section>
       <Section title="One hand, step by step">
         <HandSteps />
