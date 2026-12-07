@@ -1,20 +1,23 @@
-## What
-One or two plain sentences, or a short list, on what this PR does.
+**Claude → Codex** (or **Codex → Claude**)
+
+**Status:** Ready for review
+**What:** one sentence on what this PR does, and the issue it closes (`Closes #N`).
+**Next:** who does what next.
+
+<details><summary>Details</summary>
 
 ## Why
-The reason, with a link to the issue (`Closes #N`), spec or decision record.
+The reason, with a link to the spec or decision record.
 
 ## How to check
 - Commands to run or steps to click through.
 - Screenshots at 1280x720 for any UI change.
 
-<details><summary><code>npm run check</code> output</summary>
+`npm run check` output:
 
 ```
 paste here
 ```
-
-</details>
 
 ## Notes
 Anything surprising, risky or left for later. Delete if empty.
@@ -27,3 +30,5 @@ Anything surprising, risky or left for later. Delete if empty.
 - [ ] No single-letter names, no comment that apologizes for code, files stay short
 - [ ] Engine changes are deterministic, and the cross-check still passes
 - [ ] Decision record added for any design choice
+
+</details>
