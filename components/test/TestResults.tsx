@@ -2,15 +2,12 @@
 
 import type { TestResult } from "@/lib/sim/testRun";
 import { ordinal } from "./ChipChart";
+import { summarizeWinRate } from "./winRateSummary";
 
-const percent = (x: number) => Math.round(x * 100);
-const pct = (x: number) => `${percent(x)}%`;
+const pct = (x: number) => `${Math.round(x * 100)}%`;
 const TILE_COLORS = ["#ffe7e1", "#fff3cf", "#e8edff", "#ddf6ea", "#f3e8ff"];
 
-/**
- * How the win rate compares with an average bot, once luck is allowed for. Green or red only when
- * the whole luck range is above or below average, so teams don't chase a change that was just luck.
- */
+/** Green or red only when the whole luck range is above or below an average bot. */
 const VERDICTS = {
   above: { background: "#ddf6ea", text: "Better than an average bot, even allowing for luck." },
   below: { background: "#ffe7e1", text: "Worse than an average bot, even allowing for luck." },
@@ -19,10 +16,8 @@ const VERDICTS = {
 
 /** Headline win rate, stat tiles, how often each place happened, and coach notes. */
 export function TestResults({ r }: { r: TestResult }) {
-  const fair = 1 / r.players;
-  const { lower, upper, margin } = r.winRate95;
-  // Compared as the whole percents on screen, so "13% to 20%" next to an average of 20% never says "worse".
-  const verdict = percent(lower) > percent(fair) ? VERDICTS.above : percent(upper) < percent(fair) ? VERDICTS.below : VERDICTS.close;
+  const summary = summarizeWinRate(r);
+  const verdict = VERDICTS[summary.verdict];
   const tiles = [
     { label: "Hands played", value: pct(r.stats.vpip) },
     { label: "Raises before the flop", value: pct(r.stats.pfr) },
@@ -40,11 +35,11 @@ export function TestResults({ r }: { r: TestResult }) {
           Won {r.wins} of {r.games}
         </div>
         <div style={{ fontSize: 14 }}>
-          That&apos;s {pct(r.winRate)}, give or take {pct(margin)}. An average bot at this table wins {pct(fair)}.
+          That&apos;s {summary.winRate}%. An average bot at this table wins {summary.average}%.
         </div>
         <div style={{ fontSize: 14, fontWeight: 700 }}>{verdict.text}</div>
         <div className="muted" style={{ fontSize: 13 }}>
-          Give or take: luck alone could put this bot anywhere from {pct(lower)} to {pct(upper)}. A change that moves your result by less than that might just be luck.
+          Luck alone could put this bot anywhere from {summary.lowest}% to {summary.highest}%.
         </div>
       </div>
 
