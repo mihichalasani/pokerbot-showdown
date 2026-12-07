@@ -1,32 +1,28 @@
 import { starterFor } from "@/lib/bot/teamConfig";
 import { lockTime } from "@/lib/event";
 import { isGm } from "@/lib/server/auth";
+import { latestConfig } from "@/lib/server/configs";
 import { getEvent } from "@/lib/server/event";
-import { configsForRun } from "@/lib/server/lockSnapshot";
 import { listTeams } from "@/lib/server/teams";
 import { v2Enabled } from "@/lib/server/v2";
 
-// GET: every team's config for scrimmages and the final (run on the projector laptop).
-// Once locked, each team plays its newest version saved at or before the lock, so a save that
-// lands during the lock request can't slip into the final. The snapshot is stored, so re-runs match.
-// A team with nothing saved by then gets the starter (the starter chart with v2 on) with v: 0, so it can still play.
-
-/** Right after a lock the snapshot waits up to SETTLE_MS (10 s) for saves still on their way. */
-export const maxDuration = 30;
+// GET: every team's latest saved config, for scrimmages and the final (run on the projector laptop).
+// Once locked, the save gate refuses every save in the same Redis step as the write, so the latest
+// version is exactly what the team had committed at the lock, however late the GM clicks Run.
+// A team that never saved gets the starter (the starter chart with v2 on) with v: 0, so it can still play.
 
 export async function GET(req: Request) {
   if (!isGm(req)) return Response.json({ error: "Wrong GM key" }, { status: 401 });
   const [teams, event] = await Promise.all([listTeams(), getEvent()]);
-  const lockedAt = lockTime(event, Date.now());
-  const versions = await configsForRun(teams.map((team) => team.id), lockedAt);
+  const latest = await Promise.all(teams.map((team) => latestConfig(team.id)));
   const starter = starterFor(v2Enabled());
   return Response.json(
     {
-      lockedAt,
+      lockedAt: lockTime(event, Date.now()),
       teams: teams.map((team, index) => ({
         id: team.id, name: team.name, color: team.color,
-        v: versions[index]?.v ?? 0,
-        config: versions[index]?.config ?? starter,
+        v: latest[index]?.v ?? 0,
+        config: latest[index]?.config ?? starter,
       })),
     },
     { headers: { "Cache-Control": "no-store" } },

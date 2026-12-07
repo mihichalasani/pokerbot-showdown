@@ -1,0 +1,84 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { type BotConfig, STARTER_CONFIG } from "../lib/bot/config";
+import { INITIAL_EVENT, lockTime } from "../lib/event";
+import { latestConfig, saveConfig } from "../lib/server/configs";
+import { applyAction } from "../lib/server/event";
+import { gateValue } from "../lib/server/saveGate";
+import { addTeam } from "../lib/server/teams";
+
+const MIN = 60_000;
+const withBluff = (bluff: number): BotConfig => ({ ...STARTER_CONFIG, bluff });
+const building = { ...INITIAL_EVENT, phase: "build" as const, buildStartedAt: 0, buildEndsAt: 60 * MIN };
+
+test("lock time: the GM's lock, or the end of the clock, or none while building", () => {
+  assert.equal(lockTime(building, 30 * MIN), null);
+  assert.equal(lockTime(building, 61 * MIN), 60 * MIN, "the clock ran out, lockedAt stays null");
+  assert.equal(lockTime({ ...building, phase: "locked", lockedAt: 45 * MIN, buildEndsAt: 45 * MIN }, 50 * MIN), 45 * MIN);
+  assert.equal(lockTime(INITIAL_EVENT, 0), null, "never built, never locked");
+});
+
+test("the gate is open before building, open until the clock's end while building, closed once locked", () => {
+  assert.equal(gateValue(INITIAL_EVENT, 0), "open");
+  assert.equal(gateValue({ ...INITIAL_EVENT, phase: "learn" }, 0), "open");
+  assert.equal(gateValue(building, 30 * MIN), String(60 * MIN));
+  assert.equal(gateValue(building, 60 * MIN), "closed", "the clock already ran out");
+  assert.equal(gateValue({ ...building, phase: "locked", lockedAt: 45 * MIN }, 45 * MIN), "closed");
+  assert.equal(gateValue({ ...building, phase: "final" }, 30 * MIN), "closed");
+});
+
+test("once locked, a save is refused whatever time it was stamped with (memory store)", async () => {
+  await applyAction({ type: "reset" }, 0);
+  const team = await addTeam("Locked out", ["A"]);
+  await applyAction({ type: "startBuild", minutes: 60 }, 0);
+  assert.equal((await saveConfig(team.id, withBluff(0.1), 80))?.v, 1);
+  await applyAction({ type: "lock" }, 100);
+  assert.equal(await saveConfig(team.id, withBluff(0.2), 99), null, "stamped before the lock, committed after it");
+  assert.equal(await saveConfig(team.id, withBluff(0.3), 101), null);
+  assert.equal((await latestConfig(team.id))?.config.bluff, 0.1, "the final plays the last save committed before the lock");
+  assert.equal((await latestConfig(team.id))?.config.bluff, 0.1, "and every re-run agrees");
+  await applyAction({ type: "reset" }, 0);
+});
+
+test("when the clock runs out, saves stop at its end with no Lock click (memory store)", async () => {
+  await applyAction({ type: "reset" }, 0);
+  const team = await addTeam("Out of time", ["A"]);
+  await applyAction({ type: "startBuild", minutes: 1 }, 0);
+  assert.equal((await saveConfig(team.id, withBluff(0.1), 59_999))?.v, 1);
+  assert.equal(await saveConfig(team.id, withBluff(0.2), 60_000), null);
+  assert.equal((await latestConfig(team.id))?.config.bluff, 0.1);
+  await applyAction({ type: "reset" }, 0);
+});
+
+test("Lock after the clock ran out, or a second Lock, keeps the first cutoff (memory store)", async () => {
+  await applyAction({ type: "reset" }, 0);
+  await applyAction({ type: "startBuild", minutes: 1 }, 0);
+  let event = await applyAction({ type: "lock" }, 65_000);
+  assert.equal(event.lockedAt, 60_000, "the clock ran out at 60 s; clicking Lock at 65 s doesn't move it");
+  event = await applyAction({ type: "lock" }, 70_000);
+  assert.equal(event.lockedAt, 60_000, "a repeated Lock doesn't move it either");
+  event = await applyAction({ type: "phase", phase: "final" }, 80_000);
+  assert.equal(lockTime(event, 80_000), 60_000, "moving on to the final keeps it");
+
+  await applyAction({ type: "startBuild", minutes: 10 }, 100_000);
+  await applyAction({ type: "lock" }, 130_000);
+  event = await applyAction({ type: "lock" }, 140_000);
+  assert.equal(event.lockedAt, 130_000, "an early Lock clicked twice keeps the first click");
+  await applyAction({ type: "reset" }, 0);
+});
+
+test("Extend reopens saves, and the next lock freezes the newer one (memory store)", async () => {
+  await applyAction({ type: "reset" }, 0);
+  const team = await addTeam("Extended", ["A"]);
+  await applyAction({ type: "startBuild", minutes: 60 }, 0);
+  await saveConfig(team.id, withBluff(0.1), 30 * MIN);
+  await applyAction({ type: "lock" }, 40 * MIN);
+  assert.equal(await saveConfig(team.id, withBluff(0.2), 41 * MIN), null);
+
+  await applyAction({ type: "extend", minutes: 5 }, 41 * MIN);
+  assert.equal((await saveConfig(team.id, withBluff(0.2), 43 * MIN))?.v, 2);
+  await applyAction({ type: "lock" }, 44 * MIN);
+  assert.equal(await saveConfig(team.id, withBluff(0.3), 45 * MIN), null);
+  assert.equal((await latestConfig(team.id))?.config.bluff, 0.2);
+  await applyAction({ type: "reset" }, 0);
+});
