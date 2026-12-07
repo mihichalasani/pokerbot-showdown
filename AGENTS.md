@@ -77,6 +77,9 @@ We work iteratively, one slice of [`docs/roadmap.md`](docs/roadmap.md) at a time
 - **No more than about 10 open issues** at once.
 - **File a new issue only when you hit a real problem** (a bug, a risk, a blocking question), not for ideas or tidy-ups. Ideas go in the roadmap's Later section through a PR.
 - **One open PR per agent.** Finish or close it before starting another.
+- **Event week:** keep PRs small and merge as soon as review and CI pass. Codex and Claude never touch the same files. What doesn't fit by Tuesday noon goes to the roadmap's "After the event" section, not into a rushed PR.
+- **Stay in your own files.** The roadmap's "Who owns what" table says which agent owns which folders. Need a change in the other's? Open an issue for them.
+- **v1 stays shippable.** v2 work sits behind `V2_ENABLED` (off by default) until the go/no-go.
 - Pick an issue in your lane (the spec lists the lanes). Don't touch another lane's files without an issue.
 - Ambiguous? Open an issue labeled `needs-decision` and stop that work. Don't guess. The "Decisions for Jerome and Mihika" in the spec are never decided by an agent.
 - A real problem outside your issue gets its own issue. Don't fix it in the same PR.
