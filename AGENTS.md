@@ -84,6 +84,9 @@ We work iteratively, one slice of [`docs/roadmap.md`](docs/roadmap.md) at a time
 - Ambiguous? Open an issue labeled `needs-decision` and stop that work. Don't guess. The "Decisions for Jerome and Mihika" in the spec are never decided by an agent.
 - A real problem outside your issue gets its own issue. Don't fix it in the same PR.
 - Never merge your own PR. A different model reviews it against the PR checklist in the spec.
+- **The reviewing agent merges** the other agent's PR once its review approves and CI is green.
+- **Waits for Jerome or Mihika:** anything labeled `needs-decision`, changing the `V2_ENABLED` default, and any change to scoring. The reviewer approves but doesn't merge these.
+- Docs-only PRs don't count toward the one-open-PR rule.
 
 ## Do / don't for agents
 
