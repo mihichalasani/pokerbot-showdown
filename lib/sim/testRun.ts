@@ -1,18 +1,21 @@
 import type { BotConfig } from "../bot/config";
 import { type HouseBot, houseBot } from "../bot/house";
 import { STARTING_STACK } from "../poker/blinds";
-import { addCounters, blankCounters, lineOf, type StatLine } from "../poker/stats";
+import { lineOf, type StatLine } from "../poker/stats";
 import type { HandLog } from "../poker/tournament";
 import { type CoachNote, coachNotes } from "./coach";
 import { TEST_GAMES } from "./formats";
-import { runSeries } from "./series";
+import { mergeParts, runPart, type PoolJob, type PoolResult } from "./pool";
+import type { Featured } from "./series";
+import { winRateInterval, type WinRateInterval } from "./winRate";
 
-// A team's test run: their bot against the house bots they pick. Runs in a Web Worker in the browser.
+// A team's test run against the house bots they pick.
 
 /** Same decks every run, so a change in results comes from a change to the bot, not luck. */
 export const TEST_SEED = "test-decks";
 export const YOU = "Your bot";
 const WORST_HANDS = 4;
+const PLAYER_CONTENDER = 0;
 
 export interface TestRequest {
   config: BotConfig;
@@ -37,6 +40,7 @@ export interface TestResult {
   players: number;
   wins: number;
   winRate: number;
+  winRate95: WinRateInterval;
   avgFinish: number;
   placeCounts: number[]; // index 0 = times finished 1st
   stats: StatLine;
@@ -44,34 +48,44 @@ export interface TestResult {
   sample: SampleGame;
 }
 
-export function runTest(req: TestRequest, onProgress?: (done: number, total: number) => void): TestResult {
-  const games = req.games ?? TEST_GAMES;
+export function testPoolJob(req: TestRequest): PoolJob {
   const opponents = req.opponents.map(houseBot);
-  const contenders = [{ name: YOU, config: req.config }, ...opponents.map((b) => ({ name: b.name, config: b.config }))];
-  const players = contenders.length;
-  const counters = blankCounters();
+  return {
+    contenders: [{ name: YOU, config: req.config }, ...opponents.map(({ name, config }) => ({ name, config }))],
+    seed: TEST_SEED, games: req.games ?? TEST_GAMES, firstGame: 0, featured: true, trackedContender: PLAYER_CONTENDER,
+  };
+}
 
-  const series = runSeries(contenders, {
-    games, seed: TEST_SEED, featured: true,
-    onGame: (g, _places, result, seats) => {
-      addCounters(counters, result.stats.counters(seats.indexOf(0)));
-      onProgress?.(g + 1, games);
-    },
-  });
-
-  const me = series.standings.find((s) => s.name === YOU)!;
+export function finishTest(req: TestRequest, series: PoolResult): TestResult {
+  const { counters, featured, games } = series;
+  if (!counters || !featured) throw new Error("The test run is missing stats or its replay");
+  const me = series.standings.find((standing) => standing.index === PLAYER_CONTENDER)!;
+  const players = series.standings.length;
   const placeCounts: number[] = new Array(players).fill(0);
-  for (const p of me.places) placeCounts[p - 1]++;
+  for (const place of me.places) placeCounts[place - 1]++;
   const stats = lineOf(counters);
   const winRate = me.wins / games;
   const summary = { stats, games, players, winRate, avgFinish: me.avgFinish, placeCounts };
-  return { ...summary, wins: me.wins, notes: coachNotes(summary, req.config), sample: sampleGame(series.featured!, contenders.length, opponents, req.color) };
+  return {
+    ...summary,
+    wins: me.wins,
+    winRate95: winRateInterval(me.wins, games),
+    notes: coachNotes(summary, req.config),
+    sample: sampleGame(featured, players, req.opponents.map(houseBot), req.color),
+  };
+}
+
+export function runTest(req: TestRequest, onProgress?: (done: number, total: number) => void): TestResult {
+  const job = testPoolJob(req);
+  let done = 0;
+  const part = runPart(job, () => onProgress?.(++done, job.games));
+  return finishTest(req, mergeParts(job.contenders, [part]));
 }
 
 function sampleGame(
-  f: NonNullable<ReturnType<typeof runSeries>["featured"]>, players: number, opponents: HouseBot[], color = "#ffc93c",
+  f: Featured, players: number, opponents: HouseBot[], color = "#ffc93c",
 ): SampleGame {
-  const you = f.seats.indexOf(0);
+  const you = f.seats.indexOf(PLAYER_CONTENDER);
   const bust = f.bustHand[you];
   const played = f.logs.slice(0, bust >= 0 ? bust + 1 : f.logs.length);
   const chips = [...played.map((l) => l.stacks[you]), f.places[you] === 1 ? STARTING_STACK * players : 0];
@@ -83,8 +97,8 @@ function sampleGame(
     .map((x) => x.i)
     .sort((a, b) => a - b);
   return {
-    names: f.seats.map((c) => (c === 0 ? YOU : opponents[c - 1].name)),
-    colors: f.seats.map((c) => (c === 0 ? color : opponents[c - 1].color)),
+    names: f.seats.map((c) => (c === PLAYER_CONTENDER ? YOU : opponents[c - 1].name)),
+    colors: f.seats.map((c) => (c === PLAYER_CONTENDER ? color : opponents[c - 1].color)),
     you, place: f.places[you], logs: f.logs, chips, worst,
   };
 }

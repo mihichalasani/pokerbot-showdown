@@ -4,7 +4,9 @@ import { STARTER_CONFIG } from "../lib/bot/config";
 import { STARTING_STACK } from "../lib/poker/blinds";
 import { blankCounters, lineOf } from "../lib/poker/stats";
 import { coachNotes } from "../lib/sim/coach";
-import { runTest } from "../lib/sim/testRun";
+import { mergeParts, runPart, splitGames } from "../lib/sim/pool";
+import { finishTest, runTest, testPoolJob, type TestRequest } from "../lib/sim/testRun";
+import { winRateInterval } from "../lib/sim/winRate";
 
 test("a test run adds up, and the sample game is consistent", () => {
   const r = runTest({ config: STARTER_CONFIG, opponents: ["tight", "loose", "maniac", "station"], games: 12 });
@@ -31,6 +33,33 @@ test("progress reaches the total", () => {
   const seen: number[] = [];
   runTest({ config: STARTER_CONFIG, opponents: ["station"], games: 5 }, (done) => seen.push(done));
   assert.deepEqual(seen, [1, 2, 3, 4, 5]);
+});
+
+test("practice defaults to 500 games and merging worker slices preserves the full result", () => {
+  const request: TestRequest = { config: STARTER_CONFIG, opponents: ["tight", "station"] };
+  assert.equal(testPoolJob(request).games, 500);
+
+  const shortRequest = { ...request, games: 17 };
+  const job = testPoolJob(shortRequest);
+  const parts = splitGames(job.games, 4).map((slice) =>
+    runPart({ ...job, ...slice, featured: slice.firstGame === 0 }),
+  );
+  assert.deepEqual(finishTest(shortRequest, mergeParts(job.contenders, parts.reverse())), runTest(shortRequest));
+});
+
+test("the 95% interval stays bounded and shrinks with more games", () => {
+  const small = winRateInterval(20, 100);
+  const large = winRateInterval(100, 500);
+  assert.equal(large.lower.toFixed(4), "0.1673");
+  assert.equal(large.upper.toFixed(4), "0.2373");
+  assert.equal(large.margin, large.upper - 0.2);
+  assert.ok(large.margin < small.margin);
+  const noWins = winRateInterval(0, 500);
+  const allWins = winRateInterval(500, 500);
+  assert.equal(noWins.lower, 0);
+  assert.equal(allWins.upper, 1);
+  assert.ok(noWins.upper > 0);
+  assert.ok(allWins.lower < 1);
 });
 
 test("coach notes react to the stats", () => {
