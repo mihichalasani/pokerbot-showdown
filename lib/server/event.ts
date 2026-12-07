@@ -1,4 +1,4 @@
-import { type EventState, INITIAL_EVENT, type Phase, PHASES } from "@/lib/event";
+import { type EventState, INITIAL_EVENT, isLocked, lockTime, type Phase, PHASES } from "@/lib/event";
 import { redis } from "./store";
 
 const KEY = "pbs:event";
@@ -42,10 +42,15 @@ export async function applyAction(a: EventAction, now: number): Promise<EventSta
       const base = Math.max(e.buildEndsAt ?? now, now);
       return setEvent({ ...e, phase: "build", buildStartedAt: e.buildStartedAt ?? now, buildEndsAt: base + a.minutes * 60_000, lockedAt: null });
     }
-    case "lock":
-      return setEvent({ ...e, phase: "locked", lockedAt: now, buildEndsAt: e.buildEndsAt && e.buildEndsAt < now ? e.buildEndsAt : now });
-    case "phase":
-      return setEvent({ ...e, phase: a.phase, lockedAt: a.phase === "locked" && !e.lockedAt ? now : e.lockedAt });
+    case "lock": {
+      // Already locked (the clock ran out, or an earlier Lock)? Keep that moment, so the final's cutoff never moves.
+      const cutoff = lockTime(e, now) ?? now;
+      return setEvent({ ...e, phase: "locked", lockedAt: cutoff, buildEndsAt: e.buildEndsAt !== null && e.buildEndsAt < cutoff ? e.buildEndsAt : cutoff });
+    }
+    case "phase": {
+      const locking = isLocked({ ...e, phase: a.phase }, now);
+      return setEvent({ ...e, phase: a.phase, lockedAt: locking ? lockTime(e, now) ?? now : e.lockedAt });
+    }
     case "reset":
       return setEvent(INITIAL_EVENT);
   }
