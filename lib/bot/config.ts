@@ -15,7 +15,8 @@ export interface BotConfig {
   rules: Rule[];
 }
 
-export type RuleSetting = "aggression" | "bluff" | "betSize" | "callThreshold";
+const RULE_SETTINGS = ["aggression", "bluff", "betSize", "callThreshold"] as const;
+export type RuleSetting = (typeof RULE_SETTINGS)[number];
 
 /** "If the raiser folds to bets more than 60% of the time, add 20% to my bluff frequency." */
 export interface Rule {
@@ -90,14 +91,21 @@ export function parseConfig(input: unknown): { config: BotConfig; errors: string
   };
 }
 
-function parseRule(r: unknown): Rule | null {
-  if (!isObj(r) || !isObj(r.if) || !isObj(r.then)) return null;
-  const c = r.if, t = r.then;
-  const ok =
-    (c.who === "raiser" || c.who === "table") && STAT_KEYS.includes(c.stat as StatKey) &&
-    (c.op === ">" || c.op === "<") && typeof c.value === "number" && c.value >= 0 && c.value <= 1 &&
-    ["aggression", "bluff", "betSize", "callThreshold"].includes(t.setting as string) &&
-    (t.op === "+" || t.op === "-" || t.op === "=") && typeof t.value === "number" && Number.isFinite(t.value) &&
-    Math.abs(t.value) <= 1.5;
-  return ok ? (r as unknown as Rule) : null;
+function parseRule(input: unknown): Rule | null {
+  if (!isObj(input) || !isObj(input.if) || !isObj(input.then)) return null;
+  const { who, stat, op: comparison, value: threshold } = input.if;
+  const { setting, op: adjustment, value: amount } = input.then;
+  const knownStat = STAT_KEYS.find((key) => key === stat);
+  const knownSetting = RULE_SETTINGS.find((key) => key === setting);
+
+  if (who !== "raiser" && who !== "table") return null;
+  if (!knownStat || (comparison !== ">" && comparison !== "<")) return null;
+  if (typeof threshold !== "number" || !Number.isFinite(threshold) || threshold < 0 || threshold > 1) return null;
+  if (!knownSetting || (adjustment !== "+" && adjustment !== "-" && adjustment !== "=")) return null;
+  if (typeof amount !== "number" || !Number.isFinite(amount) || Math.abs(amount) > 1.5) return null;
+
+  return {
+    if: { who, stat: knownStat, op: comparison, value: threshold },
+    then: { setting: knownSetting, op: adjustment, value: amount },
+  };
 }

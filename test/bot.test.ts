@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseConfig, STARTER_CONFIG, type BotConfig } from "../lib/bot/config";
+import { parseConfig, STARTER_CONFIG, type BotConfig, type Rule } from "../lib/bot/config";
 import { configBot } from "../lib/bot/configBot";
 import { handLabel } from "../lib/bot/hands";
 import { HOUSE_BOTS } from "../lib/bot/house";
@@ -32,6 +32,25 @@ test("bad config values are clamped or dropped, and reported", () => {
   assert.equal(config.ranges.late.ZZ, undefined);
   assert.equal(config.rules.length, 0);
   assert.equal(errors.length, 3);
+});
+
+test("a saved rule has only its recognized fields", () => {
+  const expected: Rule = {
+    if: { who: "raiser", stat: "foldToBet", op: ">", value: 0.6 },
+    then: { setting: "bluff", op: "+", value: 0.2 },
+  };
+  const submitted = {
+    if: { ...expected.if, extra: { label: "condition" } },
+    then: { ...expected.then, extra: { label: "adjustment" } },
+    extra: { label: "rule" },
+  };
+  const { config, errors } = parseConfig({ ...STARTER_CONFIG, rules: [submitted] });
+
+  assert.deepEqual(errors, []);
+  assert.deepEqual(JSON.parse(JSON.stringify(config)).rules, [expected]);
+  assert.notStrictEqual(config.rules[0], submitted);
+  assert.notStrictEqual(config.rules[0].if, submitted.if);
+  assert.notStrictEqual(config.rules[0].then, submitted.then);
 });
 
 test("hand labels", () => {
