@@ -52,6 +52,7 @@ export interface View {
   position: SeatGroup;
   players: number;       // dealt into the hand
   opponents: number[];   // seats still in the hand, not counting this one
+  potBeforeFirstBet: number; // pot immediately before the first bet on this street
   raises: number;        // bets and raises this street (blinds don't count)
   callers: number;       // calls since the last bet or raise this street
   aggressor: number;     // seat of the last bettor or raiser this street, -1 if none

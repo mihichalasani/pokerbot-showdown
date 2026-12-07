@@ -40,6 +40,7 @@ export class Hand {
   private acted: boolean[];
   private actedAt: number[]; // currentBet when the seat last acted, for the reopen rule
   private currentBet = 0;
+  private potBeforeFirstBet = 0;
   private lastRaise: number; // size of the last full raise: the minimum raise increment
   private raises = 0;
   private callers = 0;
@@ -112,6 +113,7 @@ export class Hand {
       legal: this.legal(), position: seatGroup(this.order, i, this.sbSeat, this.bbSeat), players: this.order.length,
       opponents: this.order.filter((s) => s !== i && !this.folded[s]),
       raises: this.raises, callers: this.callers, aggressor: this.aggressor,
+      potBeforeFirstBet: this.potBeforeFirstBet,
     };
   }
 
@@ -136,6 +138,7 @@ export class Hand {
       if (!ok) throw new Error(`seat ${i} can't raise to ${a.to}`);
       const increment = a.to - this.currentBet;
       paid = a.to - this.streetBet[i];
+      if (before === 0) this.potBeforeFirstBet = this.pot;
       this.put(i, paid);
       if (increment >= this.lastRaise) this.lastRaise = increment; // a full raise; short all-ins don't count
       this.currentBet = a.to;
@@ -184,6 +187,7 @@ export class Hand {
     this.acted.fill(false);
     this.actedAt.fill(0);
     this.currentBet = 0;
+    this.potBeforeFirstBet = 0;
     this.lastRaise = this.setup.bb;
     this.raises = 0;
     this.callers = 0;
