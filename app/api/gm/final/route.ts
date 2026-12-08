@@ -5,6 +5,7 @@ import type { HandLog } from "@/lib/poker/tournament";
 import { isGm } from "@/lib/server/auth";
 import { getEvent } from "@/lib/server/event";
 import { type FinalTeam, getFinal, saveFinal } from "@/lib/server/final";
+import { refreshSnapshot } from "@/lib/server/snapshot";
 
 // GET: the final's result and featured hand logs, for /screen.
 // POST { seed, games, teams, checkpoints, seats, logs }: save the final. Only once bots are locked,
@@ -33,5 +34,6 @@ export async function POST(req: Request) {
     Array.isArray(b.seats) && b.seats.length === b.teams.length && Array.isArray(b.logs);
   if (!ok) return Response.json({ error: "That doesn't look like a final result" }, { status: 400 });
   await saveFinal({ seed: b.seed, at: Date.now(), games: b.games, engine: ENGINE_VERSION, teams: b.teams, game: b.game, seats: b.seats }, b.checkpoints, b.logs);
+  await refreshSnapshot();
   return Response.json({ ok: true });
 }

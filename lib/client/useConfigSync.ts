@@ -6,8 +6,8 @@ import { isChart, type TeamConfig } from "@/lib/bot/teamConfig";
 import type { ConfigVersion, VersionMeta } from "@/lib/server/configs";
 import { api } from "./api";
 
-/** How often to check whether a teammate saved on their laptop. */
-const POLL_MS = 15_000;
+/** How often to check whether a teammate saved on their laptop. Slow, to save Redis commands. */
+const POLL_MS = 30_000;
 
 /** The v1 builder edits slider bots only. With v2 off a chart can't be saved, so this never drops a real save. */
 const sliderConfig = (config: TeamConfig | undefined): BotConfig => (config && !isChart(config) ? config : STARTER_CONFIG);

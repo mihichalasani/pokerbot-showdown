@@ -20,6 +20,8 @@ import { RulesEditor } from "./RulesEditor";
 import { StartingHands } from "./StartingHands";
 
 export interface TeamInfo { id: string; name: string; members: string[]; color: string }
+/** How often a builder checks the event. Every laptop polls, so this sets most of event day's Redis use. */
+const BUILDER_POLL_MS = 10_000;
 const time = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
 /** The team's workspace: edit the bot on the left, test it on the right, replays below. */
@@ -28,7 +30,7 @@ export function Builder({ team, initial, done }: { team: TeamInfo; initial: Conf
   const sync = useConfigSync(initial);
   const test = useTestRun();
   const [opponents, setOpponents] = useState<HouseBot["id"][]>(["tight", "loose", "maniac", "station"]);
-  const ev = useEvent(5000);
+  const ev = useEvent(BUILDER_POLL_MS);
   const locked = ev.phase === "locked" || ev.phase === "final" || ev.phase === "results";
   const { config, update } = sync;
 

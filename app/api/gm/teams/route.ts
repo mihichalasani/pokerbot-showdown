@@ -1,5 +1,6 @@
 import { isGm } from "@/lib/server/auth";
 import { latestMeta } from "@/lib/server/configs";
+import { refreshSnapshot } from "@/lib/server/snapshot";
 import { STORE_KIND } from "@/lib/server/store";
 import { addTeam, listTeams, removeTeam } from "@/lib/server/teams";
 
@@ -24,11 +25,15 @@ export async function POST(req: Request) {
   const name = String(body?.name ?? "").trim();
   const members = Array.isArray(body?.members) ? body.members.map(String) : [];
   if (!name) return Response.json({ error: "Give the team a name" }, { status: 400 });
-  return Response.json({ team: await addTeam(name, members) });
+  const team = await addTeam(name, members);
+  await refreshSnapshot();
+  return Response.json({ team });
 }
 
 export async function DELETE(req: Request) {
   if (!isGm(req)) return denied();
   const id = new URL(req.url).searchParams.get("id") ?? "";
-  return (await removeTeam(id)) ? Response.json({ ok: true }) : Response.json({ error: "No such team" }, { status: 404 });
+  if (!(await removeTeam(id))) return Response.json({ error: "No such team" }, { status: 404 });
+  await refreshSnapshot();
+  return Response.json({ ok: true });
 }

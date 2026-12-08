@@ -17,8 +17,12 @@ function refuseMemoryOnVercel() {
   if (STORE_KIND === "memory" && process.env.VERCEL) throw new Error("No Redis on Vercel: add the Upstash integration (README, Deploying)");
 }
 
+/** Commands sent since this server started. Upstash bills per command, so tests check the cost of hot paths. */
+export const commandsSent = { count: 0 };
+
 /** Run Redis commands in order and return each result. */
 export async function redis(...commands: Arg[][]): Promise<unknown[]> {
+  commandsSent.count += commands.length;
   refuseMemoryOnVercel();
   if (STORE_KIND === "memory") return commands.map(memory);
   const r = await fetch(`${REDIS_URL}/pipeline`, {
