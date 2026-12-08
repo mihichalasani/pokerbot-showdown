@@ -1,10 +1,10 @@
-**Claude → Codex** (or **Codex → Claude**)
+**Claude → Jerome**
 
 **Status:** Ready for review
 **What:** one sentence on what this PR does, and the issue it closes (`Closes #N`).
 **Next:** who does what next (only Jerome or Mihika merge).
 
-Stacked? Title it `[1/3] ...` and target the PR below it.
+Stacked? Use `gh stack` (see AGENTS.md); GitHub shows the order, so no `[1/3]` in the title.
 
 <details><summary>Details</summary>
 
