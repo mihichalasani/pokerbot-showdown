@@ -3,6 +3,7 @@ import { handStrength } from "../poker/strength";
 import type { Action, Bot, BotContext, Decision, View } from "../poker/types";
 import type { BotConfig } from "./config";
 import { handLabel } from "./hands";
+import type { Ranges } from "./ranges";
 import { applyRules, type Settings } from "./rules";
 
 // The one bot every team runs. Its behavior is entirely the team's config, and every
@@ -24,7 +25,7 @@ const CALL: Action = { type: "call" };
 const raise = (to: number): Action => ({ type: "raise", to });
 
 /** Make the action legal, then say what happened and why: "Called: hand strength 44% beat ...". */
-function decide(v: View, want: Action, because: string): Decision {
+export function decide(v: View, want: Action, because: string): Decision {
   let w = want;
   if (w.type === "raise" && v.legal.canRaise && w.to >= v.legal.maxRaiseTo * ALL_IN_SHARE) w = raise(v.legal.maxRaiseTo);
   const a = normalize(w, v.legal);
@@ -35,15 +36,22 @@ function decide(v: View, want: Action, because: string): Decision {
   return { action: a, reason: { text: `${verb}: ${because}${blocked}` } };
 }
 
-function preflop(cfg: BotConfig, s: Settings, v: View): Decision {
+/** When the bot only goes all-in or folds. v1 sliders: under the limit. v2 charts: at or under it. */
+export interface ShortStackRule {
+  limitBB: number; // 0 is off
+  includesLimit: boolean;
+}
+
+export function preflop(ranges: Ranges, shortStack: ShortStackRule, v: View): Decision {
   const label = handLabel(v.hole);
-  const paint = cfg.ranges[v.position]?.[label];
+  const paint = ranges[v.position]?.[label];
   const where = v.position === "blinds" ? "in the blinds" : `from the ${v.position} seat`;
   const inRange = paint ? `${label} is a ${paint === "raise" ? "Raise" : "Call"} hand ${where}` : `${label} isn't in its range ${where}`;
 
   const bigBlinds = (v.stack + v.streetBet) / v.bb;
-  if (s.shortStackBB > 0 && bigBlinds < s.shortStackBB) {
-    const short = `short stack (${bigBlinds.toFixed(1)} BB, under ${s.shortStackBB}) and ${inRange}`;
+  const { limitBB, includesLimit } = shortStack;
+  if (limitBB > 0 && (includesLimit ? bigBlinds <= limitBB : bigBlinds < limitBB)) {
+    const short = `short stack (${bigBlinds.toFixed(1)} BB, ${includesLimit ? "at or under" : "under"} ${limitBB}) and ${inRange}`;
     return decide(v, paint ? raise(v.legal.maxRaiseTo || Infinity) : FOLD, short);
   }
   if (v.raises === 0) {
@@ -103,7 +111,9 @@ export function configBot(cfg: BotConfig): Bot {
 
   return (v, ctx) => {
     const { s, fired } = applyRules(cfg, v, ctx.stats);
-    const d = v.street === "preflop" ? preflop(cfg, s, v) : postflop(s, v, strengthOf(v, ctx), ctx.rng.next());
+    const d = v.street === "preflop"
+      ? preflop(cfg.ranges, { limitBB: s.shortStackBB, includesLimit: false }, v)
+      : postflop(s, v, strengthOf(v, ctx), ctx.rng.next());
     if (fired.length && d.reason) d.reason.text = `${fired.join(". ")}. ${d.reason.text}`;
     return d;
   };

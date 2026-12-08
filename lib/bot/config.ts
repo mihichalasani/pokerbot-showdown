@@ -40,7 +40,23 @@ export const STARTER_CONFIG: BotConfig = {
   rules: [],
 };
 
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+export const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+
+/** Keep only real hands painted Raise or Call. Anything else is listed in `errors`. */
+export function parseRanges(input: unknown, errors: string[]): Ranges {
+  const ranges = {} as Ranges;
+  const srcRanges = isObj(input) ? input : (errors.push("ranges missing"), {});
+  for (const seat of SEAT_GROUPS) {
+    ranges[seat] = {};
+    const r = srcRanges[seat];
+    if (!isObj(r)) { errors.push(`ranges.${seat} missing`); continue; }
+    for (const [hand, paint] of Object.entries(r)) {
+      if (HAND_SET.has(hand) && (paint === "raise" || paint === "call")) ranges[seat as SeatGroup][hand] = paint as Paint;
+      else errors.push(`ranges.${seat}.${hand} is not a valid hand and paint`);
+    }
+  }
+  return ranges;
+}
 
 /** Check and clean a config from the browser. Bad values fall back to the starter's and are listed in `errors`. */
 export function parseConfig(input: unknown): { config: BotConfig; errors: string[] } {
@@ -52,18 +68,7 @@ export function parseConfig(input: unknown): { config: BotConfig; errors: string
     return Math.min(hi, Math.max(lo, x));
   };
 
-  const ranges = {} as Ranges;
-  const srcRanges = isObj(src.ranges) ? src.ranges : (errors.push("ranges missing"), {});
-  for (const seat of SEAT_GROUPS) {
-    ranges[seat] = {};
-    const r = srcRanges[seat];
-    if (!isObj(r)) { errors.push(`ranges.${seat} missing`); continue; }
-    for (const [hand, paint] of Object.entries(r)) {
-      if (HAND_SET.has(hand) && (paint === "raise" || paint === "call")) ranges[seat as SeatGroup][hand] = paint as Paint;
-      else errors.push(`ranges.${seat}.${hand} is not a valid hand and paint`);
-    }
-  }
-
+  const ranges = parseRanges(src.ranges, errors);
   const s = STARTER_CONFIG;
   const agg = isObj(src.aggression) ? src.aggression : (errors.push("aggression missing"), {});
   const rules = Array.isArray(src.rules) ? src.rules.slice(0, MAX_RULES).flatMap((r, i) => {

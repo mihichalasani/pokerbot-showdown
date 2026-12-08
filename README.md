@@ -51,7 +51,7 @@ Live at https://pokerbot-showdown.vercel.app (Vercel project `pokerbot-showdown`
 | --- | --- |
 | `lib/poker/` | The engine. Cards, seeded RNG, hand evaluator, hand strength, betting rules (`hand.ts`), side pots (`pots.ts`), stats, tournaments. Pure TypeScript, no DOM, so it runs in Web Workers and Node |
 | `lib/poker/blinds.ts` | Starting stack and blind schedule. Change these to make games longer or shorter |
-| `lib/bot/` | `ConfigBot` (`configBot.ts`), the config format and validation (`config.ts`), the 9 starting-hand groups the builder shows (`groups.ts`), the Picky/Balanced/Loose styles that set every seat at once (`styles.ts`), if/then rules, range helpers, the 4 house bots |
+| `lib/bot/` | `ConfigBot` (`configBot.ts`), the config format and validation (`config.ts`), the 9 starting-hand groups the builder shows (`groups.ts`), the Picky/Balanced/Loose styles that set every seat at once (`styles.ts`), if/then rules, range helpers, the 4 house bots. v2: the chart bot (`chartBot.ts`), how hands and bets map to a chart square (`chartCategory.ts`, `chartSituation.ts`), the chart format and validation (`chartConfig.ts`, `chartParse.ts`), the starter and lesson charts, and `teamBot.ts`, which picks the v1 or v2 bot for a saved config |
 | `lib/sim/` | A series of tournaments with seats shuffled each game (`series.ts`), game counts (`formats.ts`), a team's test run and coach notes, and the Web Worker that runs tests in the browser |
 | `lib/server/` | The only place state is stored (`store.ts`), teams and join codes, config versions, login cookies and the GM key. Client code only does `import type` from here |
 | `lib/client/` | Fetch helper, config save/teammate sync hook, test-run hook |
@@ -61,7 +61,7 @@ Live at https://pokerbot-showdown.vercel.app (Vercel project `pokerbot-showdown`
 | `lib/event.ts` | Phases, the build clock, the lock and scrimmage timing, shared by server and browser |
 | `lib/sim/pool.ts`, `lib/client/usePool.ts` | Scrimmages and the final split across Web Workers (same result as one long run) |
 | `lib/replay/frames.ts`, `components/table/`, `components/screen/` | Hand logs turned into playback frames, the table, and the projector views |
-| `scripts/` | `sim`, `balance`, and `gen-preflop` (regenerates `lib/bot/preflopEquity.ts`) |
+| `scripts/` | `sim`, `balance`, `skill` (lesson charts vs 200 random charts) and `gen-preflop` (regenerates `lib/bot/preflopEquity.ts`) |
 | `test/` | `node:test` suites, run with `tsx` |
 | `app/`, `components/` | Next.js UI. Theme tokens at the top of `app/globals.css` |
 

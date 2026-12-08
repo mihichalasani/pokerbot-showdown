@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "tsx --test \"test/**/*.test.ts\"",
     "sim": "tsx scripts/sim.ts",
+    "skill": "tsx scripts/skill-test.ts",
     "balance": "tsx scripts/balance.ts",
     "structure": "tsx scripts/structure.ts",
     "seed": "tsx scripts/seed-teams.ts",

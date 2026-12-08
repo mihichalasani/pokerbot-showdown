@@ -1,5 +1,4 @@
-import type { BotConfig } from "../bot/config";
-import { configBot } from "../bot/configBot";
+import { teamBot, type TeamConfig } from "../bot/teamBot";
 import { makeRng } from "../poker/rng";
 import { runTournament, type Structure, type TournamentResult } from "../poker/tournament";
 
@@ -9,7 +8,7 @@ import { runTournament, type Structure, type TournamentResult } from "../poker/t
 
 export interface Contender {
   name: string;
-  config: BotConfig;
+  config: TeamConfig;
 }
 
 export interface Standing {
@@ -61,7 +60,7 @@ export interface SeriesResult {
 /** Play game number g of a series. Same contenders, seed and g always give the same game. */
 export function playGame(contenders: Contender[], seed: string | number, g: number, record = false, structure?: Structure): Featured {
   const seats = shuffledSeats(contenders.length, makeRng(seed, "seats", g));
-  const entrants = seats.map((c) => ({ name: contenders[c].name, bot: configBot(contenders[c].config) }));
+  const entrants = seats.map((c) => ({ name: contenders[c].name, bot: teamBot(contenders[c].config) }));
   return { ...runTournament(entrants, { ...structure, seed: `${seed}:${g}`, record }), seats };
 }
 

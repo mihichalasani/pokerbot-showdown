@@ -1,7 +1,7 @@
 // Plays house bots against each other and checks speed against the plan's budget.
 // Run: npm run sim [-- --games 200]
 import { STARTER_CONFIG } from "../lib/bot/config";
-import { configBot } from "../lib/bot/configBot";
+import { teamBot } from "../lib/bot/teamBot";
 import { HOUSE_BOTS } from "../lib/bot/house";
 import { runTournament } from "../lib/poker/tournament";
 import type { Bot } from "../lib/poker/types";
@@ -38,7 +38,7 @@ const counted = (bot: Bot): Bot => (v, ctx) => { decisions++; return bot(v, ctx)
 t = performance.now();
 const PERF_GAMES = 30;
 for (let g = 0; g < PERF_GAMES; g++) {
-  runTournament(field.map((c) => ({ name: c.name, bot: counted(configBot(c.config)) })), { seed: `perf${g}` });
+  runTournament(field.map((c) => ({ name: c.name, bot: counted(teamBot(c.config)) })), { seed: `perf${g}` });
 }
 const perfMs = performance.now() - t;
 const perGame = perfMs / PERF_GAMES;

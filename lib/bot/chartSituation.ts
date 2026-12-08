@@ -1,17 +1,16 @@
 import type { View } from "../poker/types";
-import type { PostflopSituation } from "./chartConfig";
+import type { PostflopSituation, SizedAction } from "./chartConfig";
 
-const BET_SIZE = {
+const BET_SIZE: Record<SizedAction, number> = {
   "third-pot": 1 / 3,
   "two-thirds-pot": 2 / 3,
   "full-pot": 1,
-} as const;
-
-type SizedAction = keyof typeof BET_SIZE;
+};
 
 export function chartSituation(view: View): PostflopSituation {
   if (view.legal.toCall === 0) return "checked-to";
-  if (view.raises > 1) return "facing-raise";
+  // A raise over the first bet counts as a big bet, whatever its size.
+  if (view.raises > 1) return "big-bet";
   return view.currentBet * 2 <= view.potBeforeFirstBet ? "small-bet" : "big-bet";
 }
 
