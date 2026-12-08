@@ -35,7 +35,7 @@ export function FinalShow({ final }: { final: FinalResult }) {
 
       <div style={{ flexGrow: 1, display: "flex", gap: 16, minHeight: 0 }}>
         <PokerTable frame={f} names={names} colors={colors} />
-        <Leaderboard teams={meta.teams} places={meta.places} revealed={revealed} total={meta.games} />
+        <Leaderboard teams={meta.teams} checkpoints={final.checkpoints} revealed={revealed} total={meta.games} />
       </div>
 
       <footer style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", background: "#fff", color: "var(--ink)", border: "3px solid var(--ink)", borderRadius: 18, boxShadow: "5px 5px 0 var(--ink)" }}>

@@ -60,6 +60,7 @@ Live at https://pokerbot-showdown.vercel.app (Vercel project `pokerbot-showdown`
 | `lib/lessons.ts`, `content/lessons/`, `components/learn/` | Lesson titles and the settings each explains; each lesson's body and check; lesson visuals (mini table, calculators). Checks compute their answers with the real engine |
 | `components/builder/`, `components/test/` | The builder and the test results, one piece per file |
 | `lib/event.ts` | Phases, the build clock, the lock and scrimmage timing, shared by server and browser |
+| `lib/finalTotals.ts` | The final's running totals every 100 games, which the leaderboard counts up through and the results screen ranks by. Stored instead of every game's place, so the final stays small |
 | `lib/sim/pool.ts`, `lib/client/usePool.ts` | Scrimmages and the final split across Web Workers (same result as one long run) |
 | `lib/replay/frames.ts`, `components/table/`, `components/screen/` | Hand logs turned into playback frames, the table, and the projector views |
 | `scripts/` | `sim`, `balance`, `skill` (lesson charts vs 200 random charts) and `gen-preflop` (regenerates `lib/bot/preflopEquity.ts`) |

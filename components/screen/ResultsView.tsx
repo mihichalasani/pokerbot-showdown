@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { RobotFace } from "@/components/RobotFace";
+import { standingsFromTotals } from "@/lib/finalTotals";
 import type { FinalResult } from "@/lib/server/final";
-import { standingsFrom } from "@/lib/sim/series";
 import { Card, Sticker } from "./bits";
 
 // Podium order left to right: 2nd, 1st, 3rd. Heights in px.
@@ -9,8 +9,8 @@ const PODIUM = [{ place: 1, height: 150, color: "var(--tomato)" }, { place: 0, h
 
 /** Final standings: a podium for the top 3, everyone else below. */
 export function ResultsView({ final }: { final: FinalResult }) {
-  const { meta } = final;
-  const standings = useMemo(() => standingsFrom(meta.teams, meta.places), [meta]);
+  const { meta, checkpoints } = final;
+  const standings = useMemo(() => standingsFromTotals(meta.teams, checkpoints.at(-1) ?? null), [meta, checkpoints]);
   const rest = standings.slice(3);
   return (
     <div style={{ height: "100%", boxSizing: "border-box", padding: "24px 40px", display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
