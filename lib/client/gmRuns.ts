@@ -2,6 +2,7 @@
 
 import type { TeamConfig } from "@/lib/bot/teamConfig";
 import type { ScrimmageSummary } from "@/lib/event";
+import { checkpointsFrom } from "@/lib/finalTotals";
 import { configHash } from "@/lib/poker/version";
 import { FINAL_GAMES, SCRIMMAGE_GAMES } from "@/lib/sim/formats";
 import type { PoolResult } from "@/lib/sim/pool";
@@ -44,7 +45,7 @@ export async function runFinal(headers: Headers, run: Run, seed: string): Promis
   await api("/api/gm/final", {
     method: "POST", headers,
     json: {
-      seed, games: FINAL_GAMES, places: r.places, game, seats: featured.seats, logs: featured.logs,
+      seed, games: FINAL_GAMES, checkpoints: checkpointsFrom(r.places), game, seats: featured.seats, logs: featured.logs,
       teams: teams.map((t) => ({ id: t.id, name: t.name, color: t.color, v: t.v, hash: configHash(t.config) })),
     },
   });
