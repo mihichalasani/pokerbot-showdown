@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-display" });
-const body = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-body" });
+// Served from the repo, not Google, so the backup laptop can build with no internet.
+// Both are variable fonts (SIL Open Font License), so one latin file covers every weight used.
+const display = localFont({ src: "./fonts/bricolage-grotesque-latin.woff2", weight: "600 800", variable: "--font-display", display: "swap" });
+const body = localFont({ src: "./fonts/dm-sans-latin.woff2", weight: "400 700", variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Pokerbot Showdown",
