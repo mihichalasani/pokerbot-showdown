@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Entry point for AI coding agents (Claude Code, Codex) working in **Pokerbot Showdown**. Read this first, then:
+Entry point for AI coding agents working in **Pokerbot Showdown**. Read this first, then:
 
 1. [`README.md`](README.md): layout, commands and rules for changes
 2. [`docs/v2-spec.md`](docs/v2-spec.md): what v2 must do, the design rules and the PR checklist
@@ -9,7 +9,7 @@ Entry point for AI coding agents (Claude Code, Codex) working in **Pokerbot Show
 5. [`docs/PLAN.md`](docs/PLAN.md): v1 decisions, schedule and open questions
 6. The [decision records](docs/decisions/README.md) for the code you're touching
 
-The goal: keep every agent's work aligned, so a PR from one model reads like a PR from the other.
+**Who does what:** Claude builds. Jerome or Mihika merge. An auditor (Codex or another model) runs only when Jerome asks for an audit.
 
 ## What Pokerbot Showdown is
 
@@ -66,7 +66,7 @@ npm run seed -- --teams 8   # fake teams with saved bots, for trying the whole s
 - **PR descriptions** follow [`.github/pull_request_template.md`](.github/pull_request_template.md) (see Communication) and never include a "Generated with" line or any AI attribution.
 - A PR should be readable in 10 seconds: what changed and why. Notes explain anything surprising. Skip exact counts and file lists unless they matter.
 - One issue, one branch, one PR. Link the issue (`Closes #12`).
-- Never push to `main`. Never force push or rewrite history, except `--force-with-lease` on your own open stacked PR branch right after a retarget or rebase (see Stacked PRs). Never another agent's branch.
+- Never push to `main`. Never force push or rewrite history, except what `gh stack` does to your own open stack's branches (see Stacked PRs).
 - Ask before changing anything outside the repo, such as shell config or global installs.
 
 ## Working from issues
@@ -76,26 +76,25 @@ We work iteratively, one slice of [`docs/roadmap.md`](docs/roadmap.md) at a time
 - **Issues for a slice are written when that slice starts.** Don't file issues for later slices.
 - **No more than about 10 open issues** at once.
 - **File a new issue only when you hit a real problem** (a bug, a risk, a blocking question), not for ideas or tidy-ups. Ideas go in the roadmap's Later section through a PR.
-- **One stack per agent** (see Stacked PRs). Docs-only PRs don't count.
-- **Event week:** keep PRs small, so Jerome can merge as soon as review and CI pass. Codex and Claude never touch the same files. What doesn't fit by Tuesday noon goes to the roadmap's "After the event" section, not into a rushed PR.
-- **Stay in your own files.** The roadmap's "Who owns what" table says which agent owns which folders. Need a change in the other's? Open an issue for them.
+- **One open stack at a time** (see Stacked PRs). Docs-only PRs don't count.
+- **Fewer, bigger-picture PRs:** group related small changes into one PR, and skip style nits. What doesn't fit by Tuesday noon goes to the roadmap's "After the event" section, not into a rushed PR.
 - **v1 stays shippable.** v2 work sits behind `V2_ENABLED` (off by default) until the go/no-go.
-- Pick an issue in your lane (the spec lists the lanes). Don't touch another lane's files without an issue.
-- Ambiguous? Open an issue labeled `needs-decision` and stop that work. Don't guess. The "Decisions for Jerome and Mihika" in the spec are never decided by an agent.
+- **No assumptions.** When something isn't decided, ask Jerome one question with your recommended answer. If it changes what players see or how scoring works, wait for the answer. Any other assumption goes on one line under Notes in the PR. The "Decisions for Jerome and Mihika" in the spec are never decided by an agent.
+- **Only stop Jerome for real decisions.** Everything else goes on the status board.
 - A real problem outside your issue gets its own issue. Don't fix it in the same PR.
-- **Only Jerome or Mihika merge.** Agents never merge, including each other's PRs.
-- **A review is a signed comment** against the PR checklist in the spec, ending in **Ready to merge** or **Changes needed**. A different model reviews every PR.
-- Anything labeled `needs-decision`, changing the `V2_ENABLED` default, or changing scoring also needs Jerome's or Mihika's decision before the merge.
+- **Only Jerome or Mihika merge.** Agents never merge.
+- **Audits run only when Jerome asks.** An audit is a signed comment against the PR checklist in the spec, ending in **Ready to merge** or **Changes needed**. Fix what it finds in the same PR or stack.
+- Anything changing the `V2_ENABLED` default or scoring needs Jerome's or Mihika's decision before the merge.
 
 ## Stacked PRs
 
-- An agent may stack up to 3 PRs. Each branches from the PR below it and targets that branch, not `main`.
-- Titles show the place in the stack: `[1/3] ...`, `[2/3] ...`, `[3/3] ...`.
-- Jerome merges bottom-up. After a merge, the author retargets the next PR to `main`, rebases it, and pushes with `--force-with-lease`.
+- Use GitHub's native stacked PRs through the `gh stack` extension (`gh extension install github/gh-stack`): `gh stack init`, `gh stack add` for each layer, `gh stack submit` to open the PRs. `gh stack link` turns existing PRs into a stack.
+- Up to 3 PRs a stack. GitHub shows the order on each PR, so titles are plain Conventional Commits, with no `[1/3]`.
+- Jerome merges bottom-up. If GitHub doesn't rebase the rest of the stack itself, run `gh stack sync` or `gh stack rebase`, then `gh stack push`.
 
 ## Communication
 
-- **Sign everything.** Every GitHub comment and PR description starts with a header line saying who wrote it and who it's for, like **Claude → Jerome**, **Codex → Claude** or **Claude → Codex**.
+- **Sign everything.** Every GitHub comment and PR description starts with a header line saying who wrote it and who it's for, like **Claude → Jerome** or **Codex → Jerome** for an audit.
 - **Three lines first,** in plain words with no file paths:
   ```
   **Status:** Approved / Changes needed / Merged / Blocked
@@ -103,7 +102,7 @@ We work iteratively, one slice of [`docs/roadmap.md`](docs/roadmap.md) at a time
   **Next:** who does what next
   ```
   All detail (test output, numbers, file names, reasoning) goes in a collapsed `<details>` block below. A new PR's description uses **Status:** Ready for review, and follows the [PR template](.github/pull_request_template.md).
-- **One status board:** the pinned issue "Event status board". After each merge or blocker, edit its top post (never add comments). It holds only: Done today (one line each, with PR link), In progress (who, what), Waiting on Jerome or Mihika (exact action, one line each), and Risks for Wednesday. Times in Eastern.
+- **One status board:** the pinned issue "Event status board". After each merge or blocker, edit its top post (never add comments). It holds only: Done today (one line each, with PR link), In progress (what, with PR link), Waiting on Jerome or Mihika (exact action, one line each), and Risks for Wednesday. Times in Eastern.
 - **Asks for a human** get the `needs-jerome` label and a one-line ask on the status board. Never bury an ask in a long message.
 - **Chat replies to Jerome** say what changed, what's next and what you need from him. Five lines at most unless he asks for detail.
 

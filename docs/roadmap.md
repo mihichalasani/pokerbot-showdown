@@ -16,18 +16,12 @@ v2 is built in slices, one at a time. Each slice ends in a check that says it wo
 
 **`V2_ENABLED`** switches the whole app between v1 and v2 cleanly: builder, bot, tests, scrimmages, the final and the projector. Each setting has a test. With the flag off, the app is v1 as deployed tonight.
 
-**Who owns what** (so Codex and Claude never touch the same files):
+**Who does what:** Claude builds everything, including Codex's earlier stack (the 20,000-game final, the chart types and the chart rules proposal). Jerome or Mihika merge. An auditor runs only when Jerome asks.
 
-| Agent | Owns | Work |
-|---|---|---|
-| Codex | `lib/poker`, `lib/bot`, `lib/sim`, `audit/skill` and their tests | Audit #4 and #3, `parseRule` (#5), slice 2, and a types-only PR for `ChartConfig` and per-cell stats first |
-| Claude | `app/`, `components/`, `content/`, `lib/server`, `lib/client` | Slice 1 (minus the engine items), the Redis cut, export and import, the test page showing 500-game results (#10), slice 3 UI (built on Codex's types once merged), slice 4 lite, slice 5 lite, the `V2_ENABLED` switch in the app. Reviews every Codex PR before its own work |
-
-Need a change in the other agent's files? Open an issue for them.
+**Order:** finish slice 1 (the lock stack, small final results #16, the Redis cut #7, backup #2, offline fonts #4) before any v2 work.
 
 **Rules for speed:**
-- Keep PRs small, so Jerome can merge as soon as review and CI pass. Only Jerome or Mihika merge.
-- Split the work so Codex and Claude never touch the same files.
+- Group related small changes into one PR, so Jerome merges fewer, bigger pieces. Only Jerome or Mihika merge.
 - Anything that doesn't fit by Tuesday noon goes to "After the event" below instead of being rushed.
 
 ## Now (Mon Dec 7)
