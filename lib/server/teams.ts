@@ -66,3 +66,8 @@ export async function removeTeam(id: string): Promise<boolean> {
   await redis(["HDEL", TEAMS, id], ["HDEL", CODES, team.code], ...[...configKeys(id), progressKey(id)].map((k) => ["DEL", k]));
   return true;
 }
+
+/** Put a team back exactly as a backup has it, join code included, so teams log in as before. */
+export async function restoreTeam(team: Team): Promise<void> {
+  await redis(["HSET", TEAMS, team.id, JSON.stringify(team)], ["HSET", CODES, team.code, team.id]);
+}

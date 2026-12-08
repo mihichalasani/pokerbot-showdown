@@ -41,3 +41,19 @@ export async function saveConfig(team: string, config: TeamConfig, testClock?: n
   const [v, savedAt] = (result as unknown[]).map(Number);
   return { v, savedAt };
 }
+
+/** Every kept version, newest first, and the counter, for the backup file. */
+export async function exportVersions(team: string): Promise<{ counter: number; versions: ConfigVersion[] }> {
+  const [counter, raw] = await redis(["GET", counterKey(team)], ["LRANGE", listKey(team), 0, -1]);
+  return { counter: Number(counter ?? 0), versions: ((raw ?? []) as string[]).map((j) => JSON.parse(j) as ConfigVersion) };
+}
+
+/** Replace a team's versions with a backup's (newest first), keeping the version numbers. */
+export async function restoreVersions(team: string, counter: number, versions: ConfigVersion[]): Promise<void> {
+  const oldestFirst = [...versions].slice(0, KEEP_VERSIONS).reverse();
+  await redis(
+    ...configKeys(team).map((key) => ["DEL", key]),
+    ["SET", counterKey(team), counter],
+    ...oldestFirst.map((version) => ["LPUSH", listKey(team), JSON.stringify(version)]),
+  );
+}
