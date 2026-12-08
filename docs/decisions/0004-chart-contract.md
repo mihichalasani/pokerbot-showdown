@@ -1,6 +1,6 @@
 # 0004. The builder and practice reports share a chart contract
 
-**Status:** Accepted · **Date:** 2026-12-07
+**Status:** Accepted · **Date:** 2026-12-07, narrowed 2026-12-08
 
 ## Context
 
@@ -8,7 +8,9 @@ The builder needs to edit a chart before the strategy engine and practice report
 
 ## Decision
 
-Use a tagged chart config with the existing seat and starting-hand group IDs. Represent an even mix as a pair of discrete actions. Give each result cell an address made of the same grid and row keys the builder uses, or its read's index in the chart. A practice result can include per-cell totals, decision counts, and confidence bounds in chips per decision.
+A chart config is tagged `kind: "chart"` and holds the existing starting-hands grid, one action for each of the 15 post-flop squares (5 hand categories by 3 betting situations) and a short-stack limit of 10, 15 or 20 big blinds. The checked-to column offers Check and the bet sizes; the bet columns offer Fold, Call and the raise sizes. A practice result can include, per square, the chips won or lost, the decision count and confidence bounds.
+
+For Wednesday (Jerome, Dec 8) the chart has no facing-a-raise grid, mixed choices, multiway toggle or reads. Those are on the after-the-event list.
 
 ## Consequences
 

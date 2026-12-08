@@ -60,8 +60,12 @@ test("the first bet is measured against the pot before it, even after callers", 
   assert.equal(chartSituation(bigBet.view()), "big-bet");
 });
 
-test("each increase after the first bet counts as a raise, including a short all-in", () => {
-  const hand = threePlayersToFlop([1_000, 1_000, 70]);
-  play(hand, [1, 40], [2, 50]);
-  assert.equal(chartSituation(hand.view()), "facing-raise");
+test("a raise uses the big-bet column, even a small one or a short all-in", () => {
+  const shortAllIn = threePlayersToFlop([1_000, 1_000, 70]);
+  play(shortAllIn, [1, 20], [2, 50]);
+  assert.equal(chartSituation(shortAllIn.view()), "big-bet");
+
+  const minRaise = threePlayersToFlop();
+  play(minRaise, [1, 20], [2, 40]);
+  assert.equal(chartSituation(minRaise.view()), "big-bet");
 });
