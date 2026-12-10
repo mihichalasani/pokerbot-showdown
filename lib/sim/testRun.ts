@@ -3,7 +3,7 @@ import { type HouseBot, houseBot } from "../bot/house";
 import { STARTING_STACK } from "../poker/blinds";
 import { lineOf, type StatLine } from "../poker/stats";
 import type { HandLog } from "../poker/tournament";
-import type { ChartCellStats } from "./chartCellStats";
+import { type ChartCellStats, squareStats } from "./chartCellStats";
 import { type CoachNote, coachNotes } from "./coach";
 import { TEST_GAMES } from "./formats";
 import { mergeParts, runPart, type PoolJob, type PoolResult } from "./pool";
@@ -48,7 +48,8 @@ export interface TestResult {
   /** Left out for chart bots: the v1 notes talk about sliders (Jerome, Dec 10). */
   notes?: CoachNote[];
   sample: SampleGame;
-  cellStats?: ChartCellStats[];
+  /** Chart bots only: what each chart square won or lost. */
+  squares?: ChartCellStats[];
 }
 
 export function testPoolJob(req: TestRequest): PoolJob {
@@ -74,6 +75,7 @@ export function finishTest(req: TestRequest, series: PoolResult): TestResult {
     wins: me.wins,
     winRate95: winRateInterval(me.wins, games),
     notes: isChart(req.config) ? undefined : coachNotes(summary, req.config),
+    squares: isChart(req.config) ? squareStats(series.tags ?? {}) : undefined,
     sample: sampleGame(featured, players, req.opponents.map(houseBot), req.color),
   };
 }
