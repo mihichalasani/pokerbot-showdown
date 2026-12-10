@@ -43,7 +43,7 @@ export interface TournamentResult {
   hands: number;
   logs: HandLog[];
   stats: StatsBook;
-  tags: TagTally[]; // per entrant: hand results by the last tag it used in each hand
+  tags: TagTally[]; // per entrant: hand results for each tag it used in that hand
 }
 
 /** One single-table freezeout: play until one bot has every chip. Same seed and bots, same result. */
@@ -66,7 +66,7 @@ export function runTournament(entrants: Entrant[], opts: TournamentOptions): Tou
     const { sb, bb, ante } = blindsAt(handNo, handsPerLevel, schedule);
     const hand = new Hand({ stacks, button, sb, bb, ante, deck: shuffledDeck(makeRng(opts.seed, "deck", handNo)) });
     stats.startHand(hand.order);
-    const lastTag: (string | undefined)[] = new Array(n);
+    const usedTags: Set<string>[] = entrants.map(() => new Set());
     while (!hand.done) {
       const view = hand.view();
       const seat = view.seat;
@@ -76,14 +76,14 @@ export function runTournament(entrants: Entrant[], opts: TournamentOptions): Tou
       } catch {
         d = { action: { type: "fold" }, reason: { text: "The bot hit an error, so it folded" } };
       }
-      if (d.tag) lastTag[seat] = d.tag;
+      if (d.tag) usedTags[seat].add(d.tag);
       const action = normalize(d.action, view.legal);
       stats.record(view, action);
       hand.act(action, d.reason);
     }
     stats.endHand(hand.events);
-    lastTag.forEach((tag, seat) => {
-      if (tag) addHand(tags[seat], tag, (hand.stacks[seat] - hand.startStacks[seat]) / bb);
+    usedTags.forEach((used, seat) => {
+      for (const tag of used) addHand(tags[seat], tag, (hand.stacks[seat] - hand.startStacks[seat]) / bb);
     });
     if (opts.record) {
       logs.push({ handNo, button, sb, bb, ante, stacks, hole: hand.hole, board: hand.board, events: hand.events });

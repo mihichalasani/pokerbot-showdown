@@ -1,9 +1,9 @@
 import { ALL_SQUARES, type ChartSquare, squareTag } from "../bot/chartSquare";
 import type { TagTally } from "../poker/tagTally";
 
-// What each chart square won or lost in a practice run (Jerome, Dec 10): the average per time
-// used, in big blinds, plus how often it was used. Each hand counts once, for the last square
-// the bot used in it.
+// What each chart square won or lost in a practice run (Jerome, Dec 10): the average result of
+// the hands where it was used, in big blinds, plus how many hands that was. A hand counts once
+// for each square it used, so squares don't add up to the bot's total.
 
 /** Fewer uses than this and a square's average is called "could be luck" (Jerome, Dec 10). */
 export const MIN_USES_TO_TELL = 30;
