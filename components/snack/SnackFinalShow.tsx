@@ -3,11 +3,11 @@
 import { useFinalPlayback, LENGTHS } from "@/components/screen/useFinalPlayback";
 import { SPEEDS } from "@/lib/client/usePlayback";
 import type { FinalResult } from "@/lib/server/final";
-import { ARCADE, ARCADE_FONT } from "./arcade";
+import { ARCADE, ARCADE_FONT, ARCADE_TEXT } from "./arcade";
 import { SnackLeaderboard } from "./SnackLeaderboard";
 import { SnackTable } from "./SnackTable";
 
-const control = { minWidth: 44, minHeight: 36, border: "none", background: ARCADE.plum, color: ARCADE.cream, font: `700 15px ${ARCADE_FONT}`, cursor: "pointer", boxShadow: `0 3px 0 ${ARCADE.ink}` } as const;
+const control = { minWidth: 44, minHeight: 36, border: "none", background: ARCADE.plum, color: ARCADE.cream, font: `700 15px ${ARCADE_FONT}`, fontVariantLigatures: "none", cursor: "pointer", boxShadow: `0 3px 0 ${ARCADE.ink}` } as const;
 
 /** The final in the Snack Squad arcade look (docs/design/snack-squad/Final.dc.html). Same playback and words as FinalShow. */
 export function SnackFinalShow({ final }: { final: FinalResult }) {
@@ -16,7 +16,7 @@ export function SnackFinalShow({ final }: { final: FinalResult }) {
   const frame = playback.frame;
   if (!frame) return null;
   return (
-    <div style={{ height: "100%", boxSizing: "border-box", padding: "16px 24px", display: "flex", flexDirection: "column", gap: 10, background: ARCADE.night, color: ARCADE.cream, fontFamily: ARCADE_FONT }}>
+    <div style={{ height: "100%", boxSizing: "border-box", padding: "16px 24px", display: "flex", flexDirection: "column", gap: 10, background: ARCADE.night, color: ARCADE.cream, ...ARCADE_TEXT }}>
       <style>{"@keyframes snack-bob{0%{transform:translateY(0)}50%{transform:translateY(-6px)}}"}</style>
       <header style={{ display: "flex", alignItems: "center", gap: 16, background: ARCADE.orange, color: ARCADE.night, padding: "6px 18px", borderBottom: `6px solid ${ARCADE.red}` }}>
         <span style={{ fontSize: 30, fontWeight: 700, letterSpacing: 4 }}>The Final!</span>

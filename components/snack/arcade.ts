@@ -19,3 +19,9 @@ export const ARCADE = {
 
 /** Pixelify Sans, served from the repo (app/fonts); Courier New only if it fails to load. */
 export const ARCADE_FONT = "var(--font-pixel, 'Courier New'), 'Courier New', monospace";
+
+/**
+ * Text style for everything in the pixel font. Ligatures stay off: Pixelify Sans joins "fi" into one
+ * glyph that reads as "A", so "The final" came out as "The Anal" on the projector.
+ */
+export const ARCADE_TEXT = { fontFamily: ARCADE_FONT, fontVariantLigatures: "none" } as const;
