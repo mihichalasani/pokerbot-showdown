@@ -15,6 +15,7 @@ npm run sim        # house bots play 200 games: standings, hands per game, speed
 npm run balance    # hunts for configs that are too good (about 45 s)
 npm run structure  # compares ante and blind structures against a fold-everything bot (about 80 s)
 npm run seed -- --teams 8   # adds fake teams with saved bots to a running server (dry runs, load tests)
+GM_KEY=... npx tsx scripts/add-teams.ts --roster roster.json --url <site>   # adds the real teams (roster kept out of the repo) and prints join codes
 npm run check      # tsc + lint + tests, run before every commit
 ```
 
