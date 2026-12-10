@@ -47,7 +47,7 @@ export function BuildView({ ev, headers }: { ev: Ev; headers: Record<string, str
       <Card style={{ width: 430, alignSelf: "center", display: "grid", gap: 8 }}>
         <h2 style={{ fontSize: 26 }}>{s ? `Scrimmage ${s.n}` : "Scrimmages"}</h2>
         {!s && <p style={{ margin: 0, fontSize: 17 }}>Every 15 minutes, every saved bot plays {SCRIMMAGE_GAMES.toLocaleString()} quick games. The first one starts 15 minutes in.</p>}
-        {s && <div style={{ fontSize: 14, color: "var(--muted)" }}>{s.games.toLocaleString()} games · share won, and where luck alone could put it</div>}
+        {s && <div style={{ fontSize: 14, color: "var(--muted)" }}>Win rate over {s.games.toLocaleString()} games · range = what luck alone could do</div>}
         {s?.standings.slice(0, 9).map((t, i) => {
           const range = rates[i];
           return (
