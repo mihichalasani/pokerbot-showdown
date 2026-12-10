@@ -49,7 +49,7 @@ export function Builder({ team, initial, done, v2 }: { team: TeamInfo; initial: 
   return (
     <main className="page">
       <TopBar team={team}>
-        <NavLinks current="build" done={done.length} />
+        <NavLinks current="build" done={done.length} v2={v2} />
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
           <ClockSticker ev={ev} />
           <span role="status" style={{ fontSize: 14, fontWeight: 700 }}>{status}</span>

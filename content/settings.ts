@@ -9,7 +9,12 @@ export interface SettingHelp {
   lesson: number; // the optional lesson that explains it in more depth
 }
 
-export type HelpTopic = "ranges" | "aggression" | "bluff" | "betSize" | "callThreshold" | "shortStackBB" | "rules";
+export type HelpTopic =
+  | "ranges" | "aggression" | "bluff" | "betSize" | "callThreshold" | "shortStackBB" | "rules"
+  | "chart" | "shortStackChart";
+
+/** Topics only the v2 builder shows. Their lesson numbers are v2's (lib/lessons.ts). Starting hands is lesson 3 in both. */
+export const V2_ONLY_TOPICS: HelpTopic[] = ["chart", "shortStackChart"];
 
 export const SETTING_HELP: Record<HelpTopic, SettingHelp> = {
   ranges: {
@@ -60,5 +65,19 @@ export const SETTING_HELP: Record<HelpTopic, SettingHelp> = {
     tradeoff: "Rules let you exploit one style without playing worse against everyone else. Too many can fight each other.",
     example: "If the raiser folds to a bet more than 60% of the time, add 20% to bluff frequency.",
     lesson: 8,
+  },
+  chart: {
+    title: "After-the-flop chart",
+    what: "After the flop, your bot sorts its hand into a row (MONSTER, STRONG, MEDIUM, DRAW or NOTHING) and the betting into a column: CHECKED TO YOU, SMALL BET (half the pot or less) or BIG BET (more than half the pot, or a raise). It does what that square says.",
+    tradeoff: "Betting and raising win bigger pots with good hands but cost more when you're behind. Calling sees more cards, and folding saves chips.",
+    example: "The board is K-8-2 and your bot holds K-Q: that's STRONG. If it's checked to you and the square says BET 2/3, your bot bets two thirds of the pot.",
+    lesson: 5,
+  },
+  shortStackChart: {
+    title: "Short stack",
+    what: "At or under this many big blinds, your bot keeps it simple before the flop: any hand in its range goes all-in, everything else folds.",
+    tradeoff: "With a small stack, small raises just leak chips. All-in puts the most pressure on, but you can go out.",
+    example: "Set to 10 BB: with 1,000 chips and blinds of 50/100 (10 big blinds), AJo in your late range goes all-in.",
+    lesson: 6,
   },
 };
