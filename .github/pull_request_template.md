@@ -1,8 +1,9 @@
 **Claude → Jerome**
 
-**Status:** Ready for review
-**What:** one sentence on what this PR does, and the issue it closes (`Closes #N`).
-**Next:** who does what next (only Jerome or Mihika merge).
+**Status:** done / blocked on Jerome / in progress
+**What:** one line on what this PR does, and the issue it closes (`Closes #N`) if any.
+**Next:** one line on what comes next (only Jerome or Mihika merge).
+**Decisions used:** Jerome's answers this PR depends on, or "none".
 
 Stacked? Use `gh stack` (see AGENTS.md); GitHub shows the order, so no `[1/3]` in the title.
 

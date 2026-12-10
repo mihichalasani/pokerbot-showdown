@@ -77,10 +77,12 @@ We work iteratively, one slice of [`docs/roadmap.md`](docs/roadmap.md) at a time
 - **No more than about 10 open issues** at once.
 - **File a new issue only when you hit a real problem** (a bug, a risk, a blocking question), not for ideas or tidy-ups. Ideas go in the roadmap's Later section through a PR.
 - **One open stack at a time** (see Stacked PRs). Docs-only PRs don't count.
-- **Fewer, bigger-picture PRs:** group related small changes into one PR, and skip style nits. What doesn't fit by Tuesday noon goes to the roadmap's "After the event" section, not into a rushed PR.
+- **Small working steps:** one PR per step, stacked with `gh stack`. Each PR runs on its own and passes `npm run check`. Skip style nits. What doesn't fit by Tuesday noon goes to the roadmap's "After the event" section, not into a rushed PR.
 - **v1 stays shippable.** v2 work sits behind `V2_ENABLED` (off by default) until the go/no-go.
-- **No assumptions.** When something isn't decided, ask Jerome one question with your recommended answer. If it changes what players see or how scoring works, wait for the answer. Any other assumption goes on one line under Notes in the PR. The "Decisions for Jerome and Mihika" in the spec are never decided by an agent.
-- **Only stop Jerome for real decisions.** Everything else goes on the status board.
+- **No assumptions.** Any choice that changes what players see, how the bot plays, game balance, scoring or scope goes to Jerome first, including defaults, numbers, wording and cuts. If you're about to write "I assumed" or "for now I picked", ask instead. The "Decisions for Jerome and Mihika" in the spec are never decided by an agent.
+- **Ask in batches** of at most 4. Each question gets one line, 2-3 options, your recommendation, and what a wrong pick costs (cheap or expensive to undo).
+- **Don't block on Jerome.** While waiting, work only on things the answers don't affect (tests, refactors with no behavior change, wiring every option needs), and say which.
+- **Prove balance changes with numbers.** Rerun `npm run skill` and post one line comparing random, starter and lesson charts, with the margin of error.
 - A real problem outside your issue gets its own issue. Don't fix it in the same PR.
 - **Only Jerome or Mihika merge.** Agents never merge.
 - **Audits run only when Jerome asks.** An audit is a signed comment against the PR checklist in the spec, ending in **Ready to merge** or **Changes needed**. Fix what it finds in the same PR or stack.
@@ -89,7 +91,8 @@ We work iteratively, one slice of [`docs/roadmap.md`](docs/roadmap.md) at a time
 ## Stacked PRs
 
 - Use GitHub's native stacked PRs through the `gh stack` extension (`gh extension install github/gh-stack`): `gh stack init`, `gh stack add` for each layer, `gh stack submit` to open the PRs. `gh stack link` turns existing PRs into a stack.
-- Up to 3 PRs a stack. GitHub shows the order on each PR, so titles are plain Conventional Commits, with no `[1/3]`.
+- Stacks may be as long as the work needs (Jerome, Dec 10). GitHub shows the order on each PR, so titles are plain Conventional Commits, with no `[1/3]`.
+- Open PRs ready for review: `gh stack submit --open` (without it, new PRs are drafts).
 - Jerome merges bottom-up. If GitHub doesn't rebase the rest of the stack itself, run `gh stack sync` or `gh stack rebase`, then `gh stack push`.
 
 ## Communication
@@ -101,8 +104,9 @@ We work iteratively, one slice of [`docs/roadmap.md`](docs/roadmap.md) at a time
   **What:** one sentence on what this is
   **Next:** who does what next
   ```
-  All detail (test output, numbers, file names, reasoning) goes in a collapsed `<details>` block below. A new PR's description uses **Status:** Ready for review, and follows the [PR template](.github/pull_request_template.md).
-- **One status board:** the pinned issue "Event status board". After each merge or blocker, edit its top post (never add comments). It holds only: Done today (one line each, with PR link), In progress (what, with PR link), Waiting on Jerome or Mihika (exact action, one line each), and Risks for Wednesday. Times in Eastern.
+  All detail (test output, numbers, file names, reasoning) goes in a collapsed `<details>` block below.
+- **PR descriptions** follow the [PR template](.github/pull_request_template.md): **Status:** done / blocked on Jerome / in progress, **What**, **Next**, and **Decisions used** (Jerome's answers the PR depends on).
+- **One status board:** the pinned issue "Event status board". After each slice, merge or blocker, edit its top post (never add comments). It holds only: Done (one line each, with PR link), In progress, Waiting on Jerome or Mihika (exact action, one line each), the next 2 slices, and Risks. Times in Eastern.
 - **Asks for a human** get the `needs-jerome` label and a one-line ask on the status board. Never bury an ask in a long message.
 - **Chat replies to Jerome** say what changed, what's next and what you need from him. Five lines at most unless he asks for detail.
 
