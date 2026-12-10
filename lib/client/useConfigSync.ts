@@ -21,6 +21,7 @@ export function useConfigSync(initial: ConfigVersion | null, v2: boolean) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [remote, setRemote] = useState<VersionMeta | null>(null); // a teammate's newer save
+  const [loadFailed, setLoadFailed] = useState(false); // loading that save didn't reach the server: offer Retry
   const known = useRef(initial?.v ?? 0); // newest version this laptop has seen or chosen to ignore
   // Counts edits, so a save only clears "Unsaved changes" if nothing changed while it was on its way.
   const edits = useRef(0);
@@ -51,7 +52,14 @@ export function useConfigSync(initial: ConfigVersion | null, v2: boolean) {
   }, [config]);
 
   const loadRemote = useCallback(async () => {
-    const { latest } = await api<{ latest: ConfigVersion | null }>("/api/team");
+    let latest: ConfigVersion | null;
+    try {
+      ({ latest } = await api<{ latest: ConfigVersion | null }>("/api/team"));
+    } catch {
+      setLoadFailed(true);
+      return;
+    }
+    setLoadFailed(false);
     if (!latest) return;
     known.current = latest.v;
     setConfigState(fitToSwitch(latest.config, v2).config);
@@ -63,6 +71,7 @@ export function useConfigSync(initial: ConfigVersion | null, v2: boolean) {
   const ignoreRemote = useCallback(() => {
     if (remote) known.current = remote.v;
     setRemote(null);
+    setLoadFailed(false);
   }, [remote]);
 
   useEffect(() => {
@@ -82,5 +91,5 @@ export function useConfigSync(initial: ConfigVersion | null, v2: boolean) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  return { config, update, saved, dirty, saving, error, save, remote, loadRemote, ignoreRemote };
+  return { config, update, saved, dirty, saving, error, save, remote, loadRemote, loadFailed, ignoreRemote };
 }

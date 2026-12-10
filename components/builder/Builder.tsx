@@ -62,7 +62,8 @@ export function Builder({ team, initial, done, v2 }: { team: TeamInfo; initial: 
       {sync.remote && (
         <div role="alert" className="panel" style={{ padding: "12px 16px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, background: "#fff3cf" }}>
           <span>Your teammate saved <strong>v{sync.remote.v}</strong> at {time(sync.remote.savedAt)}.{sync.dirty ? " Loading it replaces your unsaved changes." : ""}</span>
-          <button type="button" className="btn btn-small btn-primary" onClick={() => void sync.loadRemote()}>Load v{sync.remote.v}</button>
+          {sync.loadFailed && <span className="error">Couldn&apos;t load v{sync.remote.v}. Check your connection.</span>}
+          <button type="button" className="btn btn-small btn-primary" onClick={() => void sync.loadRemote()}>{sync.loadFailed ? "Retry" : `Load v${sync.remote.v}`}</button>
           <button type="button" className="btn btn-small" onClick={sync.ignoreRemote}>Keep mine</button>
         </div>
       )}
