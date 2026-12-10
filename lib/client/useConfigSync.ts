@@ -22,8 +22,11 @@ export function useConfigSync(initial: ConfigVersion | null, v2: boolean) {
   const [error, setError] = useState("");
   const [remote, setRemote] = useState<VersionMeta | null>(null); // a teammate's newer save
   const known = useRef(initial?.v ?? 0); // newest version this laptop has seen or chosen to ignore
+  // Counts edits, so a save only clears "Unsaved changes" if nothing changed while it was on its way.
+  const edits = useRef(0);
 
   const update = useCallback((fn: (c: TeamConfig) => TeamConfig) => {
+    edits.current += 1;
     setConfigState(fn);
     setDirty(true);
   }, []);
@@ -31,11 +34,12 @@ export function useConfigSync(initial: ConfigVersion | null, v2: boolean) {
   const save = useCallback(async (): Promise<boolean> => {
     setSaving(true);
     setError("");
+    const editsAtSave = edits.current;
     try {
       const { saved: meta } = await api<{ saved: VersionMeta }>("/api/config", { method: "POST", json: { config } });
       known.current = Math.max(known.current, meta.v);
       setSaved(meta);
-      setDirty(false);
+      setDirty(edits.current !== editsAtSave);
       setRemote(null);
       return true;
     } catch (err) {
