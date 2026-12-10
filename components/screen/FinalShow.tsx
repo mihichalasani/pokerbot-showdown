@@ -1,29 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { PokerTable } from "@/components/table/PokerTable";
-import { SPEEDS, usePlayback } from "@/lib/client/usePlayback";
-import { handFrames } from "@/lib/replay/frames";
+import { SPEEDS } from "@/lib/client/usePlayback";
 import type { FinalResult } from "@/lib/server/final";
 import { Leaderboard } from "./Leaderboard";
-
-/** Target length of the featured game's playback. Tune in the dry run. */
-const DEFAULT_MINUTES = 18;
-const LENGTHS = [8, 12, 15, 18, 20, 25];
+import { LENGTHS, useFinalPlayback } from "./useFinalPlayback";
 
 const ctl = { minWidth: 44, minHeight: 40, border: "2px solid var(--ink)", borderRadius: 10, background: "#fff", color: "var(--ink)", font: "800 14px var(--font-body), sans-serif", cursor: "pointer" } as const;
 
 /** The featured game of the final, played back at human speed while the leaderboard counts up. */
 export function FinalShow({ final }: { final: FinalResult }) {
   const { meta, logs } = final;
-  const names = useMemo(() => meta.featured.seats.map((t) => meta.teams[t].name), [meta]);
-  const colors = useMemo(() => meta.featured.seats.map((t) => meta.teams[t].color), [meta]);
-  const frames = useMemo(() => logs.flatMap((l) => handFrames(l, names)), [logs, names]);
-  const [minutes, setMinutes] = useState(DEFAULT_MINUTES);
-  const pb = usePlayback(frames, minutes * 60_000);
+  const { names, colors, minutes, setMinutes, playback: pb, revealed } = useFinalPlayback(final);
   const f = pb.frame;
   if (!f) return null;
-  const revealed = Math.round(pb.progress * meta.games);
 
   return (
     <div style={{ height: "100%", boxSizing: "border-box", padding: "16px 22px", display: "flex", flexDirection: "column", gap: 10 }}>
