@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { GET as gmConfigs } from "../app/api/gm/configs/route";
 import { STARTER_CHART } from "../lib/bot/chartStarter";
 import { STARTER_CONFIG } from "../lib/bot/config";
-import { parseTeamConfig } from "../lib/bot/teamConfig";
+import { fitToSwitch, parseTeamConfig } from "../lib/bot/teamConfig";
 import { latestConfig, saveConfig } from "../lib/server/configs";
 import { addTeam, removeTeam } from "../lib/server/teams";
 
@@ -45,5 +45,25 @@ test("a team that never saved plays the v1 starter with v2 off and the starter c
   const on = (await savedTeams("true")).find((entry) => entry.id === team.id);
   assert.deepEqual(off, { ...off, v: 0, config: asSent(STARTER_CONFIG) });
   assert.deepEqual(on, { ...on, v: 0, config: asSent(STARTER_CHART) });
+  await removeTeam(team.id);
+});
+
+test("a bot saved under the other setting keeps its grid and takes the starter for the rest", () => {
+  const picky = { ...STARTER_CONFIG, ranges: { ...STARTER_CONFIG.ranges, early: { AA: "raise" as const } } };
+  assert.deepEqual(fitToSwitch(picky, true), { config: { ...STARTER_CHART, ranges: picky.ranges }, converted: true });
+  const pickyChart = { ...STARTER_CHART, ranges: picky.ranges };
+  assert.deepEqual(fitToSwitch(pickyChart, false), { config: { ...STARTER_CONFIG, ranges: picky.ranges }, converted: true });
+  assert.deepEqual(fitToSwitch(pickyChart, true), { config: pickyChart, converted: false });
+  assert.deepEqual(fitToSwitch(picky, false), { config: picky, converted: false });
+});
+
+test("with v2 on, the final plays a v1 save as the starter chart with the team's grid", async () => {
+  const team = await addTeam("Saved before the switch", ["A"]);
+  const picky = { ...STARTER_CONFIG, ranges: { ...STARTER_CONFIG.ranges, early: { AA: "raise" as const } } };
+  await saveConfig(team.id, picky);
+  const on = (await savedTeams("true")).find((entry) => entry.id === team.id);
+  assert.deepEqual(on?.config, asSent({ ...STARTER_CHART, ranges: picky.ranges }));
+  const off = (await savedTeams(undefined)).find((entry) => entry.id === team.id);
+  assert.deepEqual(off?.config, asSent(picky));
   await removeTeam(team.id);
 });
