@@ -2,6 +2,7 @@
 
 import { ordinal } from "@/components/test/ChipChart";
 import { clock, type useEvent } from "@/lib/client/useEvent";
+import { scrimmageRates } from "@/lib/sim/scrimmageRates";
 
 type Ev = ReturnType<typeof useEvent>;
 
@@ -30,6 +31,9 @@ export function EventNotes({ ev, teamId }: { ev: Ev; teamId: string }) {
   const locked = phase === "locked" || phase === "final" || phase === "results";
   const s = data?.scrimmage;
   const mine = s?.standings.findIndex((t) => t.id === teamId) ?? -1;
+  const rates = s ? scrimmageRates(s.standings, s.games) : [];
+  // The places just above and below whose luck ranges overlap this team's.
+  const closeTo = mine < 0 ? [] : [mine - 1, mine + 1].filter((place) => (place < mine ? rates[mine]?.tooCloseToAbove : rates[place]?.tooCloseToAbove));
   return (
     <>
       {locked && (
@@ -40,7 +44,11 @@ export function EventNotes({ ev, teamId }: { ev: Ev; teamId: string }) {
       {s && mine >= 0 && (
         <div className="panel" style={{ padding: "10px 16px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, background: "var(--tomato)" }}>
           <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 28 }}>{ordinal(mine + 1)}</span>
-          <span>of {s.standings.length} in scrimmage {s.n}, with {s.standings[mine].wins} wins in {s.games} games.</span>
+          <span>
+            of {s.standings.length} in scrimmage {s.n}: won {rates[mine].winRate}% of {s.games.toLocaleString()} games.
+            {" "}Luck alone could put it anywhere from {rates[mine].lowest}% to {rates[mine].highest}%.
+            {closeTo.length > 0 && <> Too close to call with {closeTo.map((place) => ordinal(place + 1)).join(" and ")}.</>}
+          </span>
         </div>
       )}
     </>
