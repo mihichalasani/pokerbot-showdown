@@ -72,7 +72,7 @@ export function GmRoster({ headers }: { headers: Record<string, string> }) {
               <strong style={{ fontSize: 18 }}>{t.name}</strong>
             </div>
             <div className="muted" style={{ fontSize: 14 }}>{t.members.join(", ") || "No members listed"}</div>
-            <div style={{ fontFamily: "var(--display-font)", fontWeight: 800, fontSize: 30, letterSpacing: "0.14em" }}>{t.code}</div>
+            <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 30, letterSpacing: "0.14em" }}>{t.code}</div>
             <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 14 }}>
               <span>{t.latest ? `Saved v${t.latest.v}` : "Nothing saved yet"}</span>
               <button className="btn btn-small" onClick={() => void remove(t)} aria-label={`Remove ${t.name}`}>Remove</button>
