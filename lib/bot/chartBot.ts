@@ -4,6 +4,7 @@ import type { ChartConfig, PostflopAction, PostflopSituation } from "./chartConf
 import { chartRaiseTo, chartSituation } from "./chartSituation";
 import { decide, preflop } from "./configBot";
 import { CATEGORY_WORDS, SITUATION_WORDS } from "./chartWords";
+import { squareTag } from "./chartSquare";
 
 // The v2 team bot. Before the flop it reads the starting-hands grid, like the v1 bot. After the
 // flop it sorts its hand and the betting into one chart square and does what that square says.
@@ -36,7 +37,7 @@ export function postflopFromChart(config: ChartConfig, view: View): Decision {
   const situation = chartSituation(view);
   const action = config.postflop[category][situation];
   const because = `${CATEGORY_WORDS[category]} hand ${SITUATION_WORDS[situation]}, so the chart says ${actionWords(action, situation)}`;
-  return decide(view, wanted(action, view), because);
+  return { ...decide(view, wanted(action, view), because), tag: squareTag({ category, situation }) };
 }
 
 export function chartBot(config: ChartConfig): Bot {

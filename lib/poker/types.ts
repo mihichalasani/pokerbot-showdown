@@ -67,6 +67,8 @@ export interface BotContext {
 export interface Decision {
   action: Action;
   reason?: Reason;
+  /** Groups results by what the bot decided from, such as a v2 chart square. See tagTally.ts. */
+  tag?: string;
 }
 
 export type Bot = (view: View, ctx: BotContext) => Decision;

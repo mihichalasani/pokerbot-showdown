@@ -4,6 +4,7 @@ import { Hand } from "./hand";
 import { normalize } from "./pots";
 import { makeRng } from "./rng";
 import { StatsBook } from "./stats";
+import { addHand, type TagTally } from "./tagTally";
 import type { Bot, Decision, HandEvent } from "./types";
 
 export interface Entrant {
@@ -42,6 +43,7 @@ export interface TournamentResult {
   hands: number;
   logs: HandLog[];
   stats: StatsBook;
+  tags: TagTally[]; // per entrant: hand results by the last tag it used in each hand
 }
 
 /** One single-table freezeout: play until one bot has every chip. Same seed and bots, same result. */
@@ -56,6 +58,7 @@ export function runTournament(entrants: Entrant[], opts: TournamentOptions): Tou
   const out: number[] = []; // first out first
   const bustHand: number[] = new Array(n).fill(-1);
   const logs: HandLog[] = [];
+  const tags: TagTally[] = entrants.map(() => ({}));
   let button = makeRng(opts.seed, "button").int(n);
   let handNo = 0;
 
@@ -63,6 +66,7 @@ export function runTournament(entrants: Entrant[], opts: TournamentOptions): Tou
     const { sb, bb, ante } = blindsAt(handNo, handsPerLevel, schedule);
     const hand = new Hand({ stacks, button, sb, bb, ante, deck: shuffledDeck(makeRng(opts.seed, "deck", handNo)) });
     stats.startHand(hand.order);
+    const lastTag: (string | undefined)[] = new Array(n);
     while (!hand.done) {
       const view = hand.view();
       const seat = view.seat;
@@ -72,11 +76,15 @@ export function runTournament(entrants: Entrant[], opts: TournamentOptions): Tou
       } catch {
         d = { action: { type: "fold" }, reason: { text: "The bot hit an error, so it folded" } };
       }
+      if (d.tag) lastTag[seat] = d.tag;
       const action = normalize(d.action, view.legal);
       stats.record(view, action);
       hand.act(action, d.reason);
     }
     stats.endHand(hand.events);
+    lastTag.forEach((tag, seat) => {
+      if (tag) addHand(tags[seat], tag, (hand.stacks[seat] - hand.startStacks[seat]) / bb);
+    });
     if (opts.record) {
       logs.push({ handNo, button, sb, bb, ante, stacks, hole: hand.hole, board: hand.board, events: hand.events });
     }
@@ -96,5 +104,5 @@ export function runTournament(entrants: Entrant[], opts: TournamentOptions): Tou
   out.push(...alive);
   const places = new Array(n).fill(0);
   out.forEach((s, k) => (places[s] = n - k));
-  return { places, bustHand, hands: handNo, logs, stats };
+  return { places, bustHand, hands: handNo, logs, stats, tags };
 }

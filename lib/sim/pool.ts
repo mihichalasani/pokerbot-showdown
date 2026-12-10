@@ -1,4 +1,5 @@
 import { addCounters, blankCounters, type Counters } from "../poker/stats";
+import { mergeTally, type TagTally } from "../poker/tagTally";
 import { type Contender, type Featured, type Standing, runSeries, standingsFrom } from "./series";
 
 // A big series (scrimmage, final) split across Web Workers. Each worker plays a slice of game
@@ -19,6 +20,7 @@ export interface PoolPart {
   handsPerGame: number[];
   featured?: Featured;
   counters?: Counters;
+  tags?: TagTally; // the tracked contender's results by tag
 }
 
 export interface PoolResult {
@@ -29,6 +31,7 @@ export interface PoolResult {
   avgHands: number;
   featured?: Featured;
   counters?: Counters;
+  tags?: TagTally;
 }
 
 /** Split `total` games into `workers` contiguous slices. */
@@ -43,18 +46,20 @@ export function splitGames(total: number, workers: number): { firstGame: number;
 export function runPart(job: PoolJob, onGame?: () => void): PoolPart {
   const trackedContender = job.trackedContender;
   const counters = trackedContender === undefined ? undefined : blankCounters();
+  const tags: TagTally | undefined = trackedContender === undefined ? undefined : {};
   const series = runSeries(job.contenders, {
     games: job.games, seed: job.seed, firstGame: job.firstGame, featured: job.featured,
     onGame: (_game, _places, result, seats) => {
       if (counters && trackedContender !== undefined) {
         addCounters(counters, result.stats.counters(seats.indexOf(trackedContender)));
+        if (tags) mergeTally(tags, result.tags[seats.indexOf(trackedContender)]);
       }
       onGame?.();
     },
   });
   return {
     firstGame: job.firstGame, places: series.places, handsPerGame: series.handsPerGame,
-    featured: series.featured, counters,
+    featured: series.featured, counters, tags,
   };
 }
 
@@ -69,10 +74,12 @@ export function mergeParts(contenders: Contender[], parts: PoolPart[]): PoolResu
       addCounters(counters, part.counters);
     }
   }
+  const tags = parts.some((part) => part.tags) ? {} : undefined;
+  if (tags) for (const part of parts) if (part.tags) mergeTally(tags, part.tags);
   const games = handsPerGame.length;
   const hands = handsPerGame.reduce((a, b) => a + b, 0);
   return {
     standings: standingsFrom(contenders, places), places, handsPerGame, games,
-    avgHands: games ? hands / games : 0, featured: ordered.find((p) => p.featured)?.featured, counters,
+    avgHands: games ? hands / games : 0, featured: ordered.find((p) => p.featured)?.featured, counters, tags,
   };
 }
