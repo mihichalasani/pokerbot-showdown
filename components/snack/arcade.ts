@@ -17,5 +17,5 @@ export const ARCADE = {
   pink: "#ff8fb3",
 } as const;
 
-/** Pixelify Sans once it's served from the repo; Courier New until then and on any machine without it. */
+/** Pixelify Sans, served from the repo (app/fonts); Courier New only if it fails to load. */
 export const ARCADE_FONT = "var(--font-pixel, 'Courier New'), 'Courier New', monospace";
