@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DEFAULT_BUILD_MINUTES, PHASE_NAMES } from "@/lib/event";
+import { DEFAULT_BUILD_MINUTES, MAX_BUILD_MINUTES, MIN_BUILD_MINUTES, PHASE_NAMES } from "@/lib/event";
 import { api } from "@/lib/client/api";
 import { clock, type useEvent } from "@/lib/client/useEvent";
 
@@ -19,6 +19,7 @@ export function EventControls({ ev, headers }: { ev: Ev; headers: Record<string,
   const { data, phase, now } = ev;
   const locked = phase === "locked" || phase === "final" || phase === "results";
   const reopenConfirm = locked ? REOPEN_CONFIRM : undefined;
+  const minutesOk = Number.isFinite(minutes) && minutes >= MIN_BUILD_MINUTES && minutes <= MAX_BUILD_MINUTES;
 
   async function act(body: object, confirmText?: string) {
     if (confirmText && !confirm(confirmText)) return;
@@ -54,9 +55,9 @@ export function EventControls({ ev, headers }: { ev: Ev; headers: Record<string,
         {btn("Lessons", { type: "phase", phase: "learn" }, phase === "learn", false, reopenConfirm)}
         <span style={{ width: 8 }} />
         <label className="label" htmlFor="build-min">Build</label>
-        <input id="build-min" className="input" type="number" min={1} max={180} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} style={{ width: 80, minHeight: 36, borderWidth: 2 }} />
+        <input id="build-min" className="input" type="number" min={MIN_BUILD_MINUTES} max={MAX_BUILD_MINUTES} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} style={{ width: 80, minHeight: 36, borderWidth: 2 }} />
         <span>min</span>
-        {btn("Start build", { type: "startBuild", minutes }, false, phase !== "build", phase === "build" ? "Restart the build clock from now?" : reopenConfirm)}
+        {btn("Start build", { type: "startBuild", minutes }, !minutesOk, phase !== "build", phase === "build" ? "Restart the build clock from now?" : reopenConfirm)}
         {btn("+5 min", { type: "extend", minutes: 5 }, phase !== "build" && phase !== "locked", false, reopenConfirm)}
         {btn("Lock now", { type: "lock" }, phase !== "build", false, "Lock every bot now? Teams can't save after this.")}
       </div>
@@ -66,6 +67,7 @@ export function EventControls({ ev, headers }: { ev: Ev; headers: Record<string,
         <span style={{ flexGrow: 1 }} />
         {btn("Reset event", { type: "reset" }, false, false, "Reset the event? This clears the clock, scrimmages and the final. Teams and their bots stay.")}
       </div>
+      {!minutesOk && <p role="alert" className="error" style={{ margin: 0 }}>Enter {MIN_BUILD_MINUTES} to {MAX_BUILD_MINUTES} minutes.</p>}
       {error && <p role="alert" className="error" style={{ margin: 0 }}>{error}</p>}
     </section>
   );

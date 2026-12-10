@@ -21,6 +21,9 @@ export const INITIAL_EVENT: EventState = { phase: "setup", buildStartedAt: null,
 
 /** Build time when the GM starts it without changing the number. */
 export const DEFAULT_BUILD_MINUTES = 60;
+/** The build-time box takes whole minutes in this range. Anything below is refused, never turned into 1 minute. */
+export const MIN_BUILD_MINUTES = 1;
+export const MAX_BUILD_MINUTES = 180;
 /** The projector runs a scrimmage this often during build time. */
 export const SCRIMMAGE_EVERY_MS = 15 * 60_000;
 

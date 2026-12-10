@@ -32,6 +32,9 @@ test("scrimmage slots: every 15 minutes of build, once each, never after the loc
 test("parseAction accepts only known actions and clamps minutes", () => {
   assert.deepEqual(parseAction({ type: "startBuild", minutes: 9999 }), { type: "startBuild", minutes: 180 });
   assert.deepEqual(parseAction({ type: "extend", minutes: "5" }), { type: "extend", minutes: 5 });
+  for (const blank of ["", 0, -5, null, undefined, "abc"]) {
+    assert.equal(parseAction({ type: "startBuild", minutes: blank }), null, `minutes ${String(blank)}`);
+  }
   assert.equal(parseAction({ type: "phase", phase: "party" }), null);
   assert.equal(parseAction({ type: "launch" }), null);
 });
