@@ -1,4 +1,5 @@
 import type { ScrimmageSummary } from "@/lib/event";
+import { CLAIM_KEY } from "./scrimmageClaim";
 import { redis } from "./store";
 
 // Only the latest scrimmage matters: it's what the projector and teams see during build time.
@@ -17,8 +18,8 @@ export async function saveScrimmage(s: Omit<ScrimmageSummary, "n">): Promise<Scr
   return saved;
 }
 
-/** Every key scrimmages use. */
-export const SCRIMMAGE_KEYS = [KEY, COUNTER];
+/** Every key scrimmages use, the slot claim too, so a reset or an import starts the slots over. */
+export const SCRIMMAGE_KEYS = [KEY, COUNTER, CLAIM_KEY];
 
 export async function clearScrimmages(): Promise<void> {
   await redis(...SCRIMMAGE_KEYS.map((key) => ["DEL", key]));
