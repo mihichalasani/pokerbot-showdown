@@ -1,4 +1,4 @@
-import type { BotConfig } from "@/lib/bot/config";
+import type { TeamConfig } from "@/lib/bot/teamConfig";
 import { redis } from "./store";
 
 // Every save is a new version. Teammates on two laptops both push versions; the latest one wins,
@@ -7,7 +7,7 @@ import { redis } from "./store";
 export interface ConfigVersion {
   v: number;
   savedAt: number;
-  config: BotConfig;
+  config: TeamConfig;
 }
 export type VersionMeta = Omit<ConfigVersion, "config">;
 
@@ -28,7 +28,7 @@ export async function latestMeta(team: string): Promise<VersionMeta | null> {
   return latest ? { v: latest.v, savedAt: latest.savedAt } : null;
 }
 
-export async function saveConfig(team: string, config: BotConfig): Promise<VersionMeta> {
+export async function saveConfig(team: string, config: TeamConfig): Promise<VersionMeta> {
   const [v] = await redis(["INCR", counterKey(team)]);
   const version: ConfigVersion = { v: Number(v), savedAt: Date.now(), config };
   await redis(["LPUSH", listKey(team), JSON.stringify(version)], ["LTRIM", listKey(team), 0, KEEP_VERSIONS - 1]);
