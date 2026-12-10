@@ -15,8 +15,8 @@ export function BetSize() {
       <strong>The pot is {POT}</strong>
       <SliderField label="Bet size" value={size} min={25} max={150} step={5} format={(v) => `${v}% of pot`} onChange={setSize} />
       <div role="status" style={{ display: "flex", flexWrap: "wrap", gap: "6px 24px" }}>
-        <span>Your bot bets <strong style={{ fontSize: 22, color: "var(--blue)" }}>{bet}</strong></span>
-        <span>A caller needs to win <strong style={{ fontSize: 22, color: "var(--blue)" }}>{Math.round(need * 100)}%</strong> of the time ({bet} / {POT + 2 * bet})</span>
+        <span>Your bot bets <strong style={{ fontSize: 22, color: "var(--accent-text)" }}>{bet}</strong></span>
+        <span>A caller needs to win <strong style={{ fontSize: 22, color: "var(--accent-text)" }}>{Math.round(need * 100)}%</strong> of the time ({bet} / {POT + 2 * bet})</span>
       </div>
     </div>
   );
