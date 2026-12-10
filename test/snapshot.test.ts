@@ -10,7 +10,8 @@ import { checkpointsFrom } from "../lib/finalTotals";
 import { getEvent as readEvent } from "../lib/server/event";
 import { finalMeta } from "../lib/server/final";
 import { latestScrimmage } from "../lib/server/scrimmage";
-import { commandsSent } from "../lib/server/store";
+import { WRITE_IF_NEWEST } from "../lib/server/snapshot";
+import { commandsSent, redis, runScript } from "../lib/server/store";
 import { listTeams } from "../lib/server/teams";
 
 const gm = (method: string, url: string, body?: unknown) =>
@@ -68,4 +69,16 @@ test("a poll costs one Redis command", async () => {
   const before = commandsSent.count;
   await polled();
   assert.equal(commandsSent.count - before, 1);
+});
+
+test("a rebuild that started earlier can't overwrite a newer snapshot", async () => {
+  const keys = ["test:snapshot", "test:snapshot:written"];
+  const stored = async () => (await redis(["GET", keys[0]]))[0];
+
+  assert.equal(await runScript(WRITE_IF_NEWEST, keys, ['{"rebuild":2}', 2]), 1);
+  assert.equal(await runScript(WRITE_IF_NEWEST, keys, ['{"rebuild":1}', 1]), 0, "rebuild 1 finished after rebuild 2");
+  assert.equal(await stored(), '{"rebuild":2}');
+
+  assert.equal(await runScript(WRITE_IF_NEWEST, keys, ['{"rebuild":3}', 3]), 1);
+  assert.equal(await stored(), '{"rebuild":3}');
 });

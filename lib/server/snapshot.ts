@@ -3,7 +3,7 @@ import { getEvent } from "./event";
 import { finalMeta } from "./final";
 import { latestScrimmage } from "./scrimmage";
 import { getSnacks } from "./snacks";
-import { redis } from "./store";
+import { redis, runScript, type Script } from "./store";
 import { listTeams } from "./teams";
 
 // Everything /api/event returns, kept in one key, so each poll costs one Redis command instead of
@@ -11,12 +11,39 @@ import { listTeams } from "./teams";
 // Every route that changes the event, the teams, a snack, the scrimmage or the final calls refreshSnapshot.
 
 const KEY = "pbs:snapshot";
+/** Counts rebuilds. Each rebuild takes its number before it reads anything. */
+const REBUILDS_KEY = "pbs:snapshot:rebuilds";
+/** The number of the rebuild whose snapshot is in KEY. */
+const WRITTEN_KEY = "pbs:snapshot:written";
 
 /**
- * A snapshot older than this is rebuilt on the next poll. A safety net only: if two changes land at
- * once and the older rebuild is written last, screens are wrong for at most this long.
+ * A snapshot older than this is rebuilt on the next poll. A safety net only, for a change whose
+ * rebuild failed: screens are wrong for at most this long.
  */
 const MAX_AGE_MS = 60_000;
+
+/**
+ * Write a snapshot unless a later-numbered rebuild already wrote one. Two rebuilds can overlap, say a
+ * team picking a snack while the GM posts the final. The one that started later has seen every change
+ * the other saw, so the earlier one must not overwrite it, or the projector would miss the final.
+ * KEYS: snapshot, written number. ARGV: snapshot JSON, this rebuild's number. Returns 1 if written.
+ */
+export const WRITE_IF_NEWEST: Script = {
+  lua: `
+local written = tonumber(redis.call('GET', KEYS[2]) or '0')
+if written > tonumber(ARGV[2]) then return 0 end
+redis.call('SET', KEYS[1], ARGV[1])
+redis.call('SET', KEYS[2], ARGV[2])
+return 1
+`,
+  inMemory: ([snapshotKey, writtenKey], [snapshotJson, rebuild], call) => {
+    const written = Number(call("GET", writtenKey) ?? 0);
+    if (written > Number(rebuild)) return 0;
+    call("SET", snapshotKey, snapshotJson);
+    call("SET", writtenKey, rebuild);
+    return 1;
+  },
+};
 
 interface Snapshot {
   event: EventState;
@@ -28,6 +55,7 @@ interface Snapshot {
 
 /** Re-read the parts and rewrite the snapshot. Call after any change to one of them. */
 export async function refreshSnapshot(now = Date.now()): Promise<Snapshot> {
+  const [rebuild] = await redis(["INCR", REBUILDS_KEY]);
   const [event, teams, scrimmage, final] = await Promise.all([getEvent(), listTeams(), latestScrimmage(), finalMeta()]);
   const looks = await getSnacks(teams.map((team) => team.id));
   const snapshot: Snapshot = {
@@ -38,7 +66,7 @@ export async function refreshSnapshot(now = Date.now()): Promise<Snapshot> {
     finalAt: final?.at ?? null,
     builtAt: now,
   };
-  await redis(["SET", KEY, JSON.stringify(snapshot)]);
+  await runScript(WRITE_IF_NEWEST, [KEY, WRITTEN_KEY], [JSON.stringify(snapshot), Number(rebuild)]);
   return snapshot;
 }
 
