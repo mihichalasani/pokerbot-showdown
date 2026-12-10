@@ -18,3 +18,8 @@ test("every look draws a 20x20 sprite with an outline", () => {
     assert.ok(grid.flat().includes("#0b0914"), `${color} has an ink outline`);
   }
 });
+
+test("the pixel font never joins letters: its fi ligature turns \"final\" into \"Anal\"", async () => {
+  const { ARCADE_TEXT } = await import("../components/snack/arcade");
+  assert.equal(ARCADE_TEXT.fontVariantLigatures, "none");
+});

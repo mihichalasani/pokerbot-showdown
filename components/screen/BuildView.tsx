@@ -1,37 +1,19 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { RobotFace } from "@/components/RobotFace";
-import { scrimmageSlot } from "@/lib/event";
-import { runScrimmage } from "@/lib/client/gmRuns";
 import { clock, type useEvent } from "@/lib/client/useEvent";
-import { usePool } from "@/lib/client/usePool";
 import { SCRIMMAGE_GAMES } from "@/lib/sim/formats";
 import { scrimmageRates } from "@/lib/sim/scrimmageRates";
 import { Card, Sticker, useHost } from "./bits";
+import { useAutoScrimmage } from "./useAutoScrimmage";
 
 type Ev = ReturnType<typeof useEvent>;
 
-/**
- * Build time: a giant countdown and the latest scrimmage. While this screen is open it runs a
- * scrimmage every 15 minutes of build time, so the room sees who's strong without seeing anyone's settings.
- */
+/** Build time: a giant countdown and the latest scrimmage (useAutoScrimmage runs them). */
 export function BuildView({ ev, headers }: { ev: Ev; headers: Record<string, string> }) {
-  const pool = usePool();
   const host = useHost();
   const { data, now } = ev;
-  const ends = data?.event.buildEndsAt ?? now;
-  const { slot: due, needed, nextAt: next } = data ? scrimmageSlot(data.event, data.scrimmage?.at ?? 0, now) : { slot: 0, needed: false, nextAt: null };
-  const tried = useRef(-1);
-  const { run, running } = pool;
-  const { refresh } = ev;
-
-  useEffect(() => {
-    if (!needed || running || tried.current === due) return;
-    tried.current = due; // one try per slot, even if it fails (say, fewer than 2 teams have saved)
-    runScrimmage(headers, run).then(() => refresh()).catch(() => { /* shown as "no scrimmage yet" */ });
-  }, [needed, running, due, headers, run, refresh]);
-
+  const { running, done, total, nextAt: next, endsAt: ends } = useAutoScrimmage(ev, headers);
   const s = data?.scrimmage;
   const rates = s ? scrimmageRates(s.standings, s.games) : [];
   return (
@@ -40,7 +22,7 @@ export function BuildView({ ev, headers }: { ev: Ev; headers: Record<string, str
         <Sticker>Build time</Sticker>
         <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 200, lineHeight: 0.95, textShadow: "8px 8px 0 var(--ink)" }}>{clock(ends - now)}</div>
         <div style={{ fontSize: 26, fontWeight: 700 }}>
-          {running ? `Scrimmage running... ${pool.done} of ${pool.total} games` : next ? `Next scrimmage in ${clock(next - now)}` : "No more scrimmages before the lock"}
+          {running ? `Scrimmage running... ${done} of ${total} games` : next ? `Next scrimmage in ${clock(next - now)}` : "No more scrimmages before the lock"}
         </div>
         <div style={{ fontSize: 20, opacity: 0.85 }}>Not logged in yet? Go to {host || "this site"} and use your join code.</div>
       </div>
