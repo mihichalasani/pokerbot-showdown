@@ -2,15 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type BotConfig, STARTER_CONFIG } from "@/lib/bot/config";
-import { isChart, type TeamConfig } from "@/lib/bot/teamConfig";
+import { fitToSwitch, type TeamConfig } from "@/lib/bot/teamConfig";
 import type { ConfigVersion, VersionMeta } from "@/lib/server/configs";
 import { api } from "./api";
 
 /** How often to check whether a teammate saved on their laptop. Slow, to save Redis commands. */
 const POLL_MS = 30_000;
 
-/** The v1 builder edits slider bots only. With v2 off a chart can't be saved, so this never drops a real save. */
-const sliderConfig = (config: TeamConfig | undefined): BotConfig => (config && !isChart(config) ? config : STARTER_CONFIG);
+/** The v1 builder edits slider bots only. A chart keeps its starting-hands grid and takes the v1 starter for the rest. */
+const sliderConfig = (config: TeamConfig | undefined): BotConfig => (config ? fitToSwitch(config, false).config as BotConfig : STARTER_CONFIG);
 
 /**
  * The config being edited, and its sync with the server: save as a new version, spot a newer
