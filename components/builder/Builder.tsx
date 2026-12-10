@@ -18,6 +18,7 @@ import { fitToSwitch } from "@/lib/bot/teamConfig";
 import type { ConfigVersion } from "@/lib/server/configs";
 import { ClockSticker, EventNotes } from "./EventStatus";
 import { BotSettings } from "./BotSettings";
+import { UnsavedWarning } from "./UnsavedWarning";
 
 export interface TeamInfo { id: string; name: string; members: string[]; color: string }
 /** How often a builder checks the event. Every laptop polls, so this sets most of event day's Redis use. */
@@ -65,6 +66,7 @@ export function Builder({ team, initial, done, v2 }: { team: TeamInfo; initial: 
           <button type="button" className="btn btn-small" onClick={sync.ignoreRemote}>Keep mine</button>
         </div>
       )}
+      <UnsavedWarning ev={ev} dirty={sync.dirty} />
       <EventNotes ev={ev} teamId={team.id} />
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 22, alignItems: "flex-start" }}>
