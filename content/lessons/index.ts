@@ -7,10 +7,17 @@ import * as L5 from "./L5";
 import * as L6 from "./L6";
 import * as L7 from "./L7";
 import * as L8 from "./L8";
+import * as Chart from "./Chart";
+import type { LessonId } from "@/lib/lessons";
 
-// Lesson bodies and checks, by lesson number. Titles and what each covers live in lib/lessons.ts.
+// Lesson bodies and checks, by lesson. Titles, numbers and what each covers live in lib/lessons.ts.
 // Keep lesson text in step with lib/bot/configBot.ts and content/settings.ts.
 
-export const LESSON_CONTENT: Record<number, { Body: () => React.ReactNode; Check: (p: CheckProps) => React.ReactNode }> = {
-  1: L1, 2: L2, 3: L3, 4: L4, 5: L5, 6: L6, 7: L7, 8: L8,
+/** Lessons 4 and 7 word a few lines differently with v2 on, so bodies and checks are told which. */
+export interface LessonProps { v2: boolean }
+
+type LessonContent = { Body: (p: LessonProps) => React.ReactNode; Check: (p: CheckProps & LessonProps) => React.ReactNode };
+
+export const LESSON_CONTENT: Record<LessonId, LessonContent> = {
+  hand: L1, position: L2, startingHands: L3, potOdds: L4, aggression: L5, betSizing: L6, shortStacks: L7, stats: L8, chart: Chart,
 };

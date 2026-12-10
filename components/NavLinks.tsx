@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { LESSONS } from "@/lib/lessons";
+import { lessonsFor } from "@/lib/lessons";
 
 /** Lessons / Build switcher in the top bar. */
-export function NavLinks({ current, done }: { current: "learn" | "build"; done: number }) {
+export function NavLinks({ current, done, v2 }: { current: "learn" | "build"; done: number; v2: boolean }) {
   const link = (href: string, label: string, here: boolean) => (
     <Link
       href={href} aria-current={here ? "page" : undefined}
@@ -16,7 +16,7 @@ export function NavLinks({ current, done }: { current: "learn" | "build"; done: 
   );
   return (
     <nav aria-label="Main" style={{ display: "flex", gap: 8 }}>
-      {link("/learn", `Lessons ${done}/${LESSONS.length}`, current === "learn")}
+      {link("/learn", `Lessons ${done}/${lessonsFor(v2).length}`, current === "learn")}
       {link("/build", "Build", current === "build")}
     </nav>
   );

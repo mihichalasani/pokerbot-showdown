@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { LESSONS } from "@/lib/lessons";
+import { lessonsFor } from "@/lib/lessons";
 
-/** All 8 lessons with the settings each explains and a check mark when done. */
-export function LessonList({ done, current }: { done: number[]; current?: number }) {
+/** Every lesson with the settings each explains and a check mark when done. */
+export function LessonList({ done, current, v2 }: { done: number[]; current?: number; v2: boolean }) {
   return (
     <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
-      {LESSONS.map((l) => {
+      {lessonsFor(v2).map((l) => {
         const finished = done.includes(l.n);
         const here = l.n === current;
         return (

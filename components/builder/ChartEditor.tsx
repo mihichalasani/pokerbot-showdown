@@ -1,10 +1,12 @@
 "use client";
 
+import { useId, useState } from "react";
 import {
   actionsFor, type ChartConfig, type PostflopAction, type PostflopCategory, type PostflopSituation,
   POSTFLOP_CATEGORIES, POSTFLOP_SITUATIONS, SHORT_STACK_CHOICES, type ShortStackBB,
 } from "@/lib/bot/chartConfig";
 import { actionLabel, CATEGORY_LABELS, SITUATION_LABELS } from "@/lib/bot/chartWords";
+import { HelpButton, HelpPanel } from "./Help";
 
 type Update = (fn: (config: ChartConfig) => ChartConfig) => void;
 
@@ -12,6 +14,9 @@ const cellStyle = { padding: 6, borderBottom: "2px solid var(--fold)" } as const
 
 /** The v2 post-flop chart: one action per hand category and betting situation, plus the short-stack limit. */
 export function ChartEditor({ config, update, note }: { config: ChartConfig; update: Update; note?: string }) {
+  const [help, setHelp] = useState<"chart" | "shortStackChart" | null>(null);
+  const helpId = useId();
+  const toggle = (topic: "chart" | "shortStackChart") => setHelp((open) => (open === topic ? null : topic));
   const setSquare = (category: PostflopCategory, situation: PostflopSituation, action: PostflopAction) =>
     update((current) => ({
       ...current,
@@ -20,7 +25,11 @@ export function ChartEditor({ config, update, note }: { config: ChartConfig; upd
 
   return (
     <div style={{ display: "grid", gap: 14, minWidth: 0 }}>
-      <h3 style={{ fontSize: 19 }}>After the flop</h3>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <h3 style={{ fontSize: 19 }}>After the flop</h3>
+        <HelpButton topic="chart" open={help === "chart"} onClick={() => toggle("chart")} controls={helpId} />
+      </div>
+      {help === "chart" && <HelpPanel topic="chart" id={helpId} />}
       {note && <p role="status" style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>{note}</p>}
       <div style={{ overflowX: "auto" }}>
         <table style={{ borderCollapse: "collapse", width: "100%" }}>
@@ -56,6 +65,7 @@ export function ChartEditor({ config, update, note }: { config: ChartConfig; upd
         </table>
       </div>
 
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
       <label style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 15 }}>
         Short stack
         <select
@@ -65,6 +75,9 @@ export function ChartEditor({ config, update, note }: { config: ChartConfig; upd
           {SHORT_STACK_CHOICES.map((choice) => <option key={choice} value={choice}>{choice} BB</option>)}
         </select>
       </label>
+        <HelpButton topic="shortStackChart" open={help === "shortStackChart"} onClick={() => toggle("shortStackChart")} controls={helpId} />
+      </div>
+      {help === "shortStackChart" && <HelpPanel topic="shortStackChart" id={helpId} />}
     </div>
   );
 }
