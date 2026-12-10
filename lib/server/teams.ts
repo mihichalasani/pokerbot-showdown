@@ -22,7 +22,7 @@ export const MAX_NAME = 40;
 export const MAX_MEMBERS = 3;
 
 /** One color per team, so the room can follow its bot on the projector. */
-const COLORS = ["#ffc93c", "#ff5a36", "#8b7cf6", "#31c48d", "#ff8fb1", "#5fb4ff", "#ffa94d", "#2ec4b6", "#c77dff", "#9aa1b9", "#f4a261", "#90be6d"];
+export const COLORS = ["#ffc93c", "#ff5a36", "#8b7cf6", "#31c48d", "#ff8fb1", "#5fb4ff", "#ffa94d", "#2ec4b6", "#c77dff", "#9aa1b9", "#f4a261", "#90be6d"];
 
 export async function listTeams(): Promise<Team[]> {
   const [raw] = await redis(["HGETALL", TEAMS]);

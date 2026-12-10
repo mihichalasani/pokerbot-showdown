@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { GmKeyGate } from "@/components/gm/GmKeyGate";
+import { SnackFinalShow } from "@/components/snack/SnackFinalShow";
 import { api } from "@/lib/client/api";
 import { useEvent } from "@/lib/client/useEvent";
 import { useGmKey } from "@/lib/client/useGmKey";
@@ -14,8 +15,11 @@ import { Sticker } from "./bits";
 import { Stage } from "./Stage";
 import { WelcomeView } from "./WelcomeView";
 
-/** The projector. Follows the phase the GM sets; needs the GM key because it runs scrimmages and loads the final. */
-export function Screen() {
+/**
+ * The projector. Follows the phase the GM sets; needs the GM key because it runs scrimmages and loads the final.
+ * `snack` shows the final in the Snack Squad arcade look; everything it shows is the same.
+ */
+export function Screen({ snack }: { snack: boolean }) {
   const gm = useGmKey();
   const ev = useEvent(2000);
   const [final, setFinal] = useState<FinalResult | null>(null);
@@ -39,7 +43,7 @@ export function Screen() {
       {(phase === "setup" || phase === "learn") && <WelcomeView phase={phase} teams={data.teams} />}
       {phase === "build" && <BuildView ev={ev} headers={headers} />}
       {phase === "locked" && <LockedView teams={data.teams} finalReady={data.finalReady} />}
-      {phase === "final" && (final && final.meta.at === finalAt ? <FinalShow key={finalAt} final={final} /> : waiting)}
+      {phase === "final" && (final && final.meta.at === finalAt ? (snack ? <SnackFinalShow key={finalAt} final={final} /> : <FinalShow key={finalAt} final={final} />) : waiting)}
       {phase === "results" && (final && final.meta.at === finalAt ? <ResultsView final={final} /> : waiting)}
     </Stage>
   );
