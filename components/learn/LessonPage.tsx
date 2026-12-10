@@ -42,7 +42,7 @@ export function LessonPage({ n, team, done: initial, v2 }: Props) {
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", fontSize: 14 }}>
                 <span className="label">Explains:</span>
                 {lesson.covers.map((c) => (
-                  <span key={c} style={{ padding: "2px 10px", border: "2px solid var(--ink)", borderRadius: 999, background: "var(--sun)", fontWeight: 700 }}>{c}</span>
+                  <span key={c} style={{ padding: "2px 10px", border: "2px solid var(--ink)", borderRadius: 999, background: "var(--sun)", color: "var(--ink)", fontWeight: 700 }}>{c}</span>
                 ))}
               </div>
             )}

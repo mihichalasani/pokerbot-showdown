@@ -17,10 +17,10 @@ function signed(value: number): string {
 }
 
 function Square({ stats }: { stats: ChartCellStats }) {
-  const background = stats.couldBeLuck ? "#fff" : stats.averageBB > 0 ? "#ddf6ea" : "#ffe7e1";
+  const background = stats.couldBeLuck ? "var(--paper)" : stats.averageBB > 0 ? "var(--tint-good)" : "var(--tint-bad)";
   return (
     <td style={{ ...cellStyle, background }}>
-      <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 18 }}>
+      <div style={{ fontFamily: "var(--display-font)", fontWeight: 800, fontSize: 18 }}>
         {stats.uses ? signed(stats.averageBB) : "–"}
       </div>
       <div style={{ fontSize: 12 }}>used {stats.uses} {stats.uses === 1 ? "time" : "times"}</div>

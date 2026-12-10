@@ -19,7 +19,7 @@ export function P({ children }: { children: React.ReactNode }) {
 /** A yellow callout for the one thing to remember. */
 export function Tip({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ padding: "10px 14px", background: "#fff8e1", border: "2px solid var(--ink)", borderRadius: 14, fontSize: 15 }}>
+    <div style={{ padding: "10px 14px", background: "var(--tint-note)", border: "2px solid var(--ink)", borderRadius: 14, fontSize: 15 }}>
       <strong>Remember: </strong>{children}
     </div>
   );

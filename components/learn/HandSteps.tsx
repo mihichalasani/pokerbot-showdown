@@ -14,7 +14,7 @@ export function HandSteps() {
   return (
     <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 10 }}>
       {STEPS.map((s, i) => (
-        <li key={s.title} style={{ padding: 12, border: "2px solid var(--ink)", borderRadius: 14, background: i % 2 ? "#fff" : "var(--sky)", display: "grid", gap: 6, alignContent: "start" }}>
+        <li key={s.title} style={{ padding: 12, border: "2px solid var(--ink)", borderRadius: 14, background: i % 2 ? "var(--paper)" : "var(--sky)", display: "grid", gap: 6, alignContent: "start" }}>
           <strong>{i + 1}. {s.title}</strong>
           {s.cards && <CardRow cards={s.cards} size="sm" />}
           <span style={{ fontSize: 14 }}>{s.text}</span>

@@ -3,10 +3,11 @@ import type { SeatGroup } from "@/lib/poker/types";
 
 // Raise, Call and Fold look the same everywhere in the starting hands panel.
 
-export const CHOICES: { value: Choice; label: string; color: string; tint: string; means: string }[] = [
-  { value: "raise", label: "Raise", color: "var(--tomato)", tint: "#ffe7e1", means: "bet to take charge" },
-  { value: "call", label: "Call", color: "var(--sun)", tint: "#fff8e1", means: "pay a little to see the flop" },
-  { value: "fold", label: "Fold", color: "var(--fold)", tint: "var(--paper)", means: "skip the hand" },
+// `text` is the label colour on `color`: dark on the bright raise and call, the page text on fold.
+export const CHOICES: { value: Choice; label: string; color: string; text: string; tint: string; means: string }[] = [
+  { value: "raise", label: "Raise", color: "var(--tomato)", text: "var(--ink)", tint: "var(--tint-bad)", means: "bet to take charge" },
+  { value: "call", label: "Call", color: "var(--sun)", text: "var(--ink)", tint: "var(--tint-note)", means: "pay a little to see the flop" },
+  { value: "fold", label: "Fold", color: "var(--fold)", text: "var(--text)", tint: "var(--paper)", means: "skip the hand" },
 ];
 export const choiceOf = (c: Choice) => CHOICES.find((x) => x.value === c)!;
 

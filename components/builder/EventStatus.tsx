@@ -18,7 +18,8 @@ export function ClockSticker({ ev }: { ev: Ev }) {
     <span role="timer" aria-live="off" style={{
       padding: "4px 14px", border: "var(--line)", borderRadius: 12, boxShadow: "var(--shadow-sm)", transform: "rotate(-2deg)",
       background: urgent ? "var(--tomato)" : phase === "build" ? "var(--sun)" : "var(--fold)",
-      fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 20, fontVariantNumeric: "tabular-nums",
+      color: phase === "build" ? "var(--ink)" : "var(--text)",
+      fontFamily: "var(--display-font)", fontWeight: 800, fontSize: 20, fontVariantNumeric: "tabular-nums",
     }}>
       {text}
     </span>
@@ -43,7 +44,7 @@ export function EventNotes({ ev, teamId }: { ev: Ev; teamId: string }) {
       )}
       {s && mine >= 0 && (
         <div className="panel" style={{ padding: "10px 16px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, background: "var(--tomato)" }}>
-          <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 28 }}>{ordinal(mine + 1)}</span>
+          <span style={{ fontFamily: "var(--display-font)", fontWeight: 800, fontSize: 28 }}>{ordinal(mine + 1)}</span>
           <span>
             of {s.standings.length} in scrimmage {s.n}: won {rates[mine].winRate}% of {s.games.toLocaleString()} games.
             {" "}Luck alone could put it anywhere from {rates[mine].lowest}% to {rates[mine].highest}%.

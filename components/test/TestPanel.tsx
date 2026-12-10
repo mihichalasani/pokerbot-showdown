@@ -31,7 +31,7 @@ export function TestPanel({ opponents, setOpponents, onRun, running, done, total
               key={b.id} type="button" aria-pressed={on} title={b.blurb}
               disabled={on && opponents.length === 1} // keep at least one opponent
               onClick={() => toggle(b.id)} className="btn btn-small"
-              style={{ display: "flex", alignItems: "center", gap: 6, textAlign: "left", minHeight: 44, background: on ? "#fff" : "var(--fold)", opacity: on ? 1 : 0.7, boxShadow: on ? "var(--shadow-sm)" : "none" }}
+              style={{ display: "flex", alignItems: "center", gap: 6, textAlign: "left", minHeight: 44, background: on ? "var(--paper)" : "var(--fold)", opacity: on ? 1 : 0.7, boxShadow: on ? "var(--shadow-sm)" : "none" }}
             >
               <RobotFace color={b.color} size={26} />
               <span>{b.name}</span>
@@ -39,7 +39,7 @@ export function TestPanel({ opponents, setOpponents, onRun, running, done, total
           );
         })}
       </div>
-      <button type="button" className="btn btn-primary" onClick={onRun} disabled={running} style={{ minHeight: 52, fontFamily: "var(--font-display)", fontSize: 19 }}>
+      <button type="button" className="btn btn-primary" onClick={onRun} disabled={running} style={{ minHeight: 52, fontFamily: "var(--display-font)", fontSize: 19 }}>
         {running ? `Playing... ${done} of ${total}` : `Run ${(total || TEST_GAMES).toLocaleString("en-US")} games`}
       </button>
       {running && (

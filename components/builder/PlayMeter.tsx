@@ -29,14 +29,14 @@ export function PlayMeter({ ranges }: { ranges: Ranges }) {
         role="meter" aria-label="Share of hands your bot plays" aria-valuemin={0} aria-valuemax={SCALE * 100} aria-valuenow={Math.round(share * 100)}
         style={{ position: "relative", height: 14, border: "2px solid var(--ink)", borderRadius: 999, background: "var(--fold)", overflow: "hidden" }}
       >
-        <div style={{ position: "absolute", top: 0, bottom: 0, left: at(TOO_FEW_HANDS), right: `calc(100% - ${at(TOO_MANY_HANDS)})`, background: "#c9f2df" }} />
+        <div style={{ position: "absolute", top: 0, bottom: 0, left: at(TOO_FEW_HANDS), right: `calc(100% - ${at(TOO_MANY_HANDS)})`, background: "var(--tint-band)" }} />
         <div style={{ position: "absolute", top: 0, bottom: 0, width: 4, marginLeft: -2, left: at(share), background: "var(--ink)" }} />
       </div>
       <div className="muted" style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
         <span>Plays very few</span>
         <span>Plays lots</span>
       </div>
-      <p role="status" style={{ margin: 0, fontSize: 14, fontWeight: v.warn ? 700 : 400, color: v.warn ? "#a3341c" : "var(--ink)" }}>{v.text}</p>
+      <p role="status" style={{ margin: 0, fontSize: 14, fontWeight: v.warn ? 700 : 400, color: v.warn ? "var(--warn-text)" : "var(--text)" }}>{v.text}</p>
     </div>
   );
 }

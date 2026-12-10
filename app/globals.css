@@ -13,6 +13,22 @@
   --muted: #4a4f6e;   /* secondary text on white, 8:1 */
   --heart: #d7263d;   /* red suits */
 
+  /* Text, display font and tints as their own tokens, so the arcade look (below) can remap them.
+     Each equals what the v1 components hard-coded before, so v1 looks the same. */
+  --text: #16162b;
+  --display-font: var(--font-display), system-ui, sans-serif;
+  --tint-good: #ddf6ea;  /* above average, right answer */
+  --tint-bad: #ffe7e1;   /* below average, wrong answer, raise */
+  --tint-warm: #fff3cf;  /* too close to call, your seat */
+  --tint-note: #fff8e1;  /* help and tips, call */
+  --tint-lilac: #f3e8ff;
+  --tint-cool: #eef1ff;  /* mixed seat settings */
+  --tint-off: #e9ecf7;   /* folded seat */
+  --tint-sky: #e8edff;
+  --tint-band: #c9f2df;  /* the good range on the play meter */
+  --tint-out: #c9d2ec;   /* knocked-out seat */
+  --warn-text: #a3341c;
+
   --line: 3px solid var(--ink);
   --shadow: 6px 6px 0 var(--ink);
   --shadow-sm: 3px 3px 0 var(--ink);
@@ -93,6 +109,28 @@ a:hover { color: var(--ink); }
   --orange: #ffb84d;
   --yellow: #ffd93d;
   --pixel: var(--font-pixel), "Courier New", monospace;
+  --paper: var(--panel);
+  --sky: var(--night);
+  --fold: #2a2450;
+  --blue: var(--plum);
+  --text: var(--cream);
+  --muted: #a0a0b8;
+  --sun: var(--yellow);
+  --mint: #3fd17a;
+  --tomato: #d6463c;
+  --display-font: var(--pixel);
+  /* The v1 pastels, as dark tints of the same hues so cream text reads on them. */
+  --tint-good: #1d3b2e;
+  --tint-bad: #47202a;
+  --tint-warm: #3e3418;
+  --tint-note: #2e2840;
+  --tint-lilac: #352a4f;
+  --tint-cool: #2a2c55;
+  --tint-off: #221d3a;
+  --tint-sky: #26224a;
+  --tint-band: #1d4a35;
+  --tint-out: #191529;
+  --warn-text: #ff8fb3;
   min-height: 100vh;
   background: var(--night);
   color: var(--cream);
