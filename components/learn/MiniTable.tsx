@@ -28,7 +28,7 @@ export function MiniTable({ players, button, highlight, showGroups = true }: { p
           <div key={s} style={{
             position: "absolute", left: `${50 + 42 * Math.cos(a)}%`, top: `${50 + 40 * Math.sin(a)}%`, transform: "translate(-50%, -50%)",
             minWidth: 62, padding: "4px 6px", textAlign: "center", border: `${lit ? 4 : 2}px solid var(--ink)`, borderRadius: 12,
-            background: showGroups ? GROUP_COLORS[g] : lit ? "var(--sun)" : "#fff", fontSize: 12, fontWeight: 700,
+            background: showGroups ? GROUP_COLORS[g] : lit ? "var(--sun)" : "#fff", color: "var(--ink)", fontSize: 12, fontWeight: 700,
             boxShadow: lit ? "var(--shadow-sm)" : "none",
           }}>
             {s === button ? "Dealer" : showGroups ? GROUP_NAMES[g] : lit ? "This bot" : " "}

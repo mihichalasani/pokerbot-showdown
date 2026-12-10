@@ -7,6 +7,7 @@ import { TopBar } from "@/components/TopBar";
 import { lessonsFor } from "@/lib/lessons";
 import { currentTeam } from "@/lib/server/auth";
 import { getProgress } from "@/lib/server/progress";
+import { getSnack } from "@/lib/server/snacks";
 import { v2Enabled } from "@/lib/server/v2";
 
 export const metadata: Metadata = { title: "Lessons · Pokerbot Showdown" };
@@ -20,9 +21,11 @@ export default async function Lessons() {
   const v2 = v2Enabled();
   const lessons = lessonsFor(v2);
   const next = lessons.find((lesson) => !done.includes(lesson.n));
+  const snack = v2 ? await getSnack(team.id) : undefined; // v2: the arcade look, with the team's snack
   return (
+    <div className={v2 ? "arcade" : undefined}>
     <main className="page">
-      <TopBar team={team}><NavLinks current="learn" done={done.length} v2={v2} /></TopBar>
+      <TopBar team={team} snack={snack}><NavLinks current="learn" done={done.length} v2={v2} /></TopBar>
       <section className="panel" style={{ padding: "24px 26px", display: "grid", gap: 16, maxWidth: 760 }}>
         <h1 style={{ fontSize: 36 }}>Lessons</h1>
         <p style={{ margin: 0 }}>
@@ -37,5 +40,6 @@ export default async function Lessons() {
         <LessonList done={done} v2={v2} />
       </section>
     </main>
+    </div>
   );
 }

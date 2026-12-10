@@ -4,6 +4,7 @@ import { LessonPage } from "@/components/learn/LessonPage";
 import { lessonsFor } from "@/lib/lessons";
 import { currentTeam } from "@/lib/server/auth";
 import { getProgress } from "@/lib/server/progress";
+import { getSnack } from "@/lib/server/snacks";
 import { v2Enabled } from "@/lib/server/v2";
 
 export async function generateMetadata({ params }: { params: Promise<{ n: string }> }): Promise<Metadata> {
@@ -17,5 +18,6 @@ export default async function Lesson({ params }: { params: Promise<{ n: string }
   if (!lessonsFor(v2).some((lesson) => lesson.n === n)) notFound();
   const team = await currentTeam();
   if (!team) redirect("/");
-  return <LessonPage n={n} team={{ name: team.name, color: team.color }} done={await getProgress(team.id)} v2={v2} />;
+  const [done, snack] = await Promise.all([getProgress(team.id), v2 ? getSnack(team.id) : undefined]);
+  return <LessonPage n={n} team={{ name: team.name, color: team.color }} done={done} v2={v2} snack={snack} />;
 }
