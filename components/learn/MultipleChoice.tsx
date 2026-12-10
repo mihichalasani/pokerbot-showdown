@@ -29,14 +29,14 @@ export function MultipleChoice({ question, options, answer, explain, hint, onPas
         {options.map((o, i) => (
           <button
             key={i} type="button" className="btn" aria-pressed={picked === i} onClick={() => pick(i)} disabled={right}
-            style={{ background: picked === i ? (right ? "var(--mint)" : "#ffe7e1") : "#fff", boxShadow: picked === i ? "var(--shadow-sm)" : "none", opacity: right && picked !== i ? 0.5 : 1 }}
+            style={{ background: picked === i ? (right ? "var(--mint)" : "var(--tint-bad)") : "var(--paper)", color: picked === i && right ? "var(--ink)" : "var(--text)", boxShadow: picked === i ? "var(--shadow-sm)" : "none", opacity: right && picked !== i ? 0.5 : 1 }}
           >
             {o}
           </button>
         ))}
       </div>
       {picked !== null && (
-        <p role="status" style={{ margin: 0, padding: "10px 14px", border: "2px solid var(--ink)", borderRadius: 14, background: right ? "#ddf6ea" : "#ffe7e1" }}>
+        <p role="status" style={{ margin: 0, padding: "10px 14px", border: "2px solid var(--ink)", borderRadius: 14, background: right ? "var(--tint-good)" : "var(--tint-bad)" }}>
           <strong>{right ? "Right! " : "Not quite. "}</strong>{right ? explain : hint}
         </p>
       )}

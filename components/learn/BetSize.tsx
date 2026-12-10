@@ -11,7 +11,7 @@ export function BetSize() {
   const bet = Math.round((POT * size) / 100);
   const need = bet / (POT + 2 * bet);
   return (
-    <div style={{ display: "grid", gap: 12, padding: 16, border: "2px solid var(--ink)", borderRadius: 16, background: "#fff" }}>
+    <div style={{ display: "grid", gap: 12, padding: 16, border: "2px solid var(--ink)", borderRadius: 16, background: "var(--paper)" }}>
       <strong>The pot is {POT}</strong>
       <SliderField label="Bet size" value={size} min={25} max={150} step={5} format={(v) => `${v}% of pot`} onChange={setSize} />
       <div role="status" style={{ display: "flex", flexWrap: "wrap", gap: "6px 24px" }}>

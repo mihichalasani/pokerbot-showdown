@@ -2,6 +2,8 @@
 // plus a check that nothing scrolls sideways. Uses a headless Chrome (cdp.mjs), nothing to install.
 // Run: node audit/screens/shots.mjs pages.json out-dir
 // pages.json: [{ "name": "screen-build", "url": "http://localhost:3200/screen", "gmKey": "gm", "code": "ABC123", "wait": 2500 }]
+// Optional: "before" (JavaScript run in the page, like clicking a button), "settle" (ms to wait after it)
+// and "scrollTo" (a CSS selector scrolled to the top of the window before the shot).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { launch } from "./cdp.mjs";
@@ -35,6 +37,9 @@ for (const page of pages) {
     await send("Page.navigate", { url: page.url });
     await new Promise((resolve) => setTimeout(resolve, page.wait ?? 2500));
     if (page.before) await evaluate(page.before);
+    if (page.settle) await new Promise((resolve) => setTimeout(resolve, page.settle));
+    if (page.scrollTo) await evaluate(`document.querySelector(${JSON.stringify(page.scrollTo)})?.scrollIntoView({ block: "start" })`);
+    if (page.scrollTo) await new Promise((resolve) => setTimeout(resolve, 300));
     const sideways = await evaluate("document.documentElement.scrollWidth - window.innerWidth");
     const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality: 80 });
     shots.push({ width, height, data, sideways });

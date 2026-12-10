@@ -3,7 +3,7 @@ import { averageShare, BOT_STYLES, type BotStyle, type StyleId, styleRanges } fr
 
 const card = (on: boolean) => ({
   display: "grid", gap: 2, alignContent: "start", textAlign: "left" as const, padding: "10px 12px", minHeight: 0,
-  border: "2px solid var(--ink)", borderRadius: 14, cursor: "pointer", font: "inherit", color: "var(--ink)",
+  border: "2px solid var(--ink)", borderRadius: 14, cursor: "pointer", font: "inherit", color: on ? "var(--ink)" : "var(--text)",
   background: on ? "var(--sun)" : "var(--paper)", boxShadow: on ? "var(--shadow-sm)" : "none",
 });
 

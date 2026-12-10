@@ -18,7 +18,7 @@ function GroupRow({ g, state, onPick }: { g: HandGroup; state: Choice | "mixed";
   return (
     <div
       role="group" aria-label={g.name}
-      style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, padding: "6px 8px", border: "2px solid var(--ink)", borderRadius: 12, background: state === "mixed" ? "#eef1ff" : choiceOf(state).tint }}
+      style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, padding: "6px 8px", border: "2px solid var(--ink)", borderRadius: 12, background: state === "mixed" ? "var(--tint-cool)" : choiceOf(state).tint }}
     >
       <div style={{ display: "flex", gap: 3, flexShrink: 0 }}>{parseCards(g.cards).map((c) => <PlayingCard key={c} card={c} />)}</div>
       <div style={{ flex: "1 1 150px", minWidth: 0, lineHeight: 1.25 }}>
@@ -33,7 +33,7 @@ function GroupRow({ g, state, onPick }: { g: HandGroup; state: Choice | "mixed";
             key={c.value} type="button" aria-pressed={state === c.value} onClick={() => onPick(c.value)}
             style={{
               minWidth: 54, minHeight: 36, border: 0, borderLeft: i ? "2px solid var(--ink)" : 0, cursor: "pointer",
-              font: "700 13px var(--font-body), sans-serif", background: state === c.value ? c.color : "var(--paper)", color: state === c.value ? "var(--ink)" : "var(--muted)",
+              font: "700 13px var(--font-body), sans-serif", background: state === c.value ? c.color : "var(--paper)", color: state === c.value ? c.text : "var(--muted)",
             }}
           >
             {c.label}
@@ -66,7 +66,7 @@ export function SeatTuner({ ranges, onSeat }: Props) {
 
       <ul aria-label="What the choices mean" style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexWrap: "wrap", gap: 6, fontSize: 13 }}>
         {CHOICES.map((c) => (
-          <li key={c.value} style={{ padding: "2px 8px", border: "2px solid var(--ink)", borderRadius: 8, background: c.color }}>
+          <li key={c.value} style={{ padding: "2px 8px", border: "2px solid var(--ink)", borderRadius: 8, background: c.color, color: c.text }}>
             <strong>{c.label}:</strong> {c.means}
           </li>
         ))}

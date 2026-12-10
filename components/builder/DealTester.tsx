@@ -39,7 +39,7 @@ export function DealTester({ ranges }: { ranges: Ranges }) {
           {SEAT_GROUPS.map((seat) => {
             const c = choiceOf((ranges[seat][label] ?? "fold") as Choice);
             return (
-              <li key={seat} style={{ padding: "4px 8px", border: "2px solid var(--ink)", borderRadius: 10, background: c.color, fontSize: 14 }}>
+              <li key={seat} style={{ padding: "4px 8px", border: "2px solid var(--ink)", borderRadius: 10, background: c.color, color: c.text, fontSize: 14 }}>
                 <span style={{ fontWeight: 500 }}>{SEAT_NAMES[seat]}:</span> <strong>{c.label}</strong>
               </li>
             );

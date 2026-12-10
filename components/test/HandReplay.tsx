@@ -29,7 +29,7 @@ export function HandReplay({ log, names, colors, you }: { log: HandLog; names: s
     } else if (e.t === "act") {
       const mine = e.p === you;
       lines.push(
-        <div key={k} style={{ padding: mine ? "6px 10px" : "2px 10px", borderRadius: 10, background: mine ? "#fff3cf" : "transparent", border: mine ? "2px solid var(--ink)" : "none" }}>
+        <div key={k} style={{ padding: mine ? "6px 10px" : "2px 10px", borderRadius: 10, background: mine ? "var(--tint-warm)" : "transparent", border: mine ? "2px solid var(--ink)" : "none" }}>
           <strong>{names[e.p]}</strong> {describe(e)}
           {e.reason && <div className={mine ? "" : "muted"} style={{ fontSize: 13 }}>{e.reason.text}</div>}
         </div>,
@@ -48,7 +48,7 @@ export function HandReplay({ log, names, colors, you }: { log: HandLog; names: s
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", gap: 8 }}>
         {dealt.map((seat) => (
-          <div key={seat} style={{ display: "flex", alignItems: "center", gap: 8, padding: 8, border: seat === you ? "3px solid var(--ink)" : "2px solid var(--ink)", borderRadius: 12, background: seat === you ? "#fff3cf" : "#fff" }}>
+          <div key={seat} style={{ display: "flex", alignItems: "center", gap: 8, padding: 8, border: seat === you ? "3px solid var(--ink)" : "2px solid var(--ink)", borderRadius: 12, background: seat === you ? "var(--tint-warm)" : "var(--paper)" }}>
             <RobotFace color={colors[seat]} size={30} />
             <div style={{ minWidth: 0, flexGrow: 1 }}>
               <div style={{ fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>

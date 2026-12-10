@@ -16,6 +16,7 @@ import { useEvent } from "@/lib/client/useEvent";
 import { useTestRun } from "@/lib/client/useTestRun";
 import { fitToSwitch } from "@/lib/bot/teamConfig";
 import type { ConfigVersion } from "@/lib/server/configs";
+import type { Look } from "@/lib/snackLook";
 import { ClockSticker, EventNotes } from "./EventStatus";
 import { BotSettings } from "./BotSettings";
 import { UnsavedWarning } from "./UnsavedWarning";
@@ -26,7 +27,8 @@ const BUILDER_POLL_MS = 10_000;
 const time = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
 /** The team's workspace: edit the bot on the left, test it on the right, replays below. */
-export function Builder({ team, initial, done, v2 }: { team: TeamInfo; initial: ConfigVersion | null; done: number[]; v2: boolean }) {
+/** `snack` is set with v2 on (null until the team picks), and puts the page in the Snack Squad arcade look. */
+export function Builder({ team, initial, done, v2, snack }: { team: TeamInfo; initial: ConfigVersion | null; done: number[]; v2: boolean; snack?: Look | null }) {
   const router = useRouter();
   const sync = useConfigSync(initial, v2);
   // Still on a save of the other kind, shown with the starter after the flop until the team saves.
@@ -48,8 +50,9 @@ export function Builder({ team, initial, done, v2 }: { team: TeamInfo; initial: 
 
   const status = sync.saving ? "Saving..." : sync.dirty ? "Unsaved changes" : sync.saved ? `Saved v${sync.saved.v} at ${time(sync.saved.savedAt)}` : "Not saved yet";
   return (
+    <div className={snack === undefined ? undefined : "arcade"}>
     <main className="page">
-      <TopBar team={team}>
+      <TopBar team={team} snack={snack}>
         <NavLinks current="build" done={done.length} v2={v2} />
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
           <ClockSticker ev={ev} />
@@ -60,7 +63,7 @@ export function Builder({ team, initial, done, v2 }: { team: TeamInfo; initial: 
       </TopBar>
       {sync.error && <p role="alert" className="error" style={{ margin: 0 }}>{sync.error}</p>}
       {sync.remote && (
-        <div role="alert" className="panel" style={{ padding: "12px 16px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, background: "#fff3cf" }}>
+        <div role="alert" className="panel" style={{ padding: "12px 16px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, background: "var(--tint-warm)" }}>
           <span>Your teammate saved <strong>v{sync.remote.v}</strong> at {time(sync.remote.savedAt)}.{sync.dirty ? " Loading it replaces your unsaved changes." : ""}</span>
           {sync.loadFailed && <span className="error">Couldn&apos;t load v{sync.remote.v}. Check your connection.</span>}
           <button type="button" className="btn btn-small btn-primary" onClick={() => void sync.loadRemote()}>{sync.loadFailed ? "Retry" : `Load v${sync.remote.v}`}</button>
@@ -95,5 +98,6 @@ export function Builder({ team, initial, done, v2 }: { team: TeamInfo; initial: 
       {test.result?.squares && <SquareResults squares={test.result.squares} />}
       {test.result && <SampleGame key={test.result.sample.logs.length + ":" + test.result.wins} s={test.result.sample} />}
     </main>
+    </div>
   );
 }
