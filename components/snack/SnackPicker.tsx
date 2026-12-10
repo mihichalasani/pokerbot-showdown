@@ -12,7 +12,7 @@ import { SnackSprite } from "./SnackSprite";
 // The snack picker, after the mockup's "Choose your snack" (docs/design/snack-squad/Main.dc.html),
 // without its 3-letter tag (Jerome, Dec 10). Every pick saves at once; the last save wins.
 
-const PREVIEW_PIXEL = 11;
+const PREVIEW_PIXEL = 9;
 const TILE_PIXEL = 3;
 type Field = "flavor" | "face" | "hat" | "extra";
 type Status = "idle" | "saving" | "saved" | "failed";
@@ -51,10 +51,10 @@ export function SnackPicker({ team, initial, done }: { team: { name: string; col
   ];
 
   return (
-    <div style={{ minHeight: "100vh", background: ARCADE.night }}>
-      <main className="page">
-        <TopBar team={team}><NavLinks current="snack" done={done} v2 /></TopBar>
-        <section aria-labelledby="pick-title" style={{ display: "flex", flexWrap: "wrap", gap: 24, padding: 24, background: ARCADE.panel, border: `8px solid ${ARCADE.ink}`, color: ARCADE.cream, ...ARCADE_TEXT }}>
+    <div className="arcade">
+      <main className="page" style={{ gap: 16 }}>
+        <TopBar team={team} snack={look}><NavLinks current="snack" done={done} v2 /></TopBar>
+        <section aria-labelledby="pick-title" style={{ display: "flex", flexWrap: "wrap", gap: 20, padding: 18, background: ARCADE.panel, border: `8px solid ${ARCADE.ink}`, color: ARCADE.cream, ...ARCADE_TEXT }}>
           <div style={{ flex: "1 1 300px", display: "grid", justifyItems: "center", alignContent: "center", gap: 14, padding: 20, background: ARCADE.night }}>
             <div style={{ animation: "snack-bob 1s steps(1, end) infinite" }}>
               <SnackSprite color={team.color} look={look} pixel={PREVIEW_PIXEL} label={`${team.name}'s snack`} />
@@ -63,14 +63,14 @@ export function SnackPicker({ team, initial, done }: { team: { name: string; col
             <span style={{ fontSize: 18, color: ARCADE.yellow }}>{FLAVOR_NAMES[look.snack][look.flavor]} {title(look.snack)}</span>
           </div>
 
-          <div style={{ flex: "2 1 420px", display: "grid", gap: 14, alignContent: "start" }}>
+          <div style={{ flex: "2 1 420px", display: "grid", gap: 10, alignContent: "start" }}>
             <h1 id="pick-title" style={{ margin: 0, ...ARCADE_TEXT, fontSize: 30, fontWeight: 700, color: ARCADE.orange, letterSpacing: 2 }}>Choose your snack</h1>
-            <div role="radiogroup" aria-label="Snack" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(96px, 1fr))", gap: 8 }}>
+            <div role="radiogroup" aria-label="Snack" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(66px, 1fr))", gap: 6 }}>
               {SNACKS.map((snack) => {
                 const picked = look.snack === snack;
                 return (
                   <button key={snack} type="button" role="radio" aria-checked={picked} onClick={() => save({ ...look, snack, flavor: 0 })}
-                    style={{ display: "grid", justifyItems: "center", gap: 6, padding: "10px 4px", border: `3px solid ${picked ? ARCADE.yellow : "transparent"}`, background: picked ? ARCADE.plum : ARCADE.night, color: picked ? ARCADE.yellow : ARCADE.cream, cursor: "pointer", fontSize: 15, ...ARCADE_TEXT }}>
+                    style={{ display: "grid", justifyItems: "center", gap: 4, padding: "6px 2px", border: `3px solid ${picked ? ARCADE.yellow : "transparent"}`, background: picked ? ARCADE.plum : ARCADE.night, color: picked ? ARCADE.yellow : ARCADE.cream, cursor: "pointer", fontSize: 13, ...ARCADE_TEXT }}>
                     <SnackSprite color={team.color} look={plain(snack)} pixel={TILE_PIXEL} label="" />
                     {title(snack)}
                   </button>

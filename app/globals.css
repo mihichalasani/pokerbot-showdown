@@ -33,6 +33,7 @@ body {
 
 h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; font-weight: 800; margin: 0; }
 a { color: var(--blue); }
+.topbar-title { font-family: var(--font-display), system-ui, sans-serif; font-weight: 800; }
 a:hover { color: var(--ink); }
 
 /* Shared building blocks. Components add their own layout. */
@@ -78,3 +79,35 @@ a:hover { color: var(--ink); }
   body { background: #fff; }
   .no-print { display: none !important; }
 }
+
+/* Snack Squad arcade look, v2 only (docs/design/snack-squad). A page opts in with class "arcade" on
+   its outer element; v1 never sets it, so v2 off stays today's app. Pixel font for headings, buttons,
+   labels and numbers; longer text keeps DM Sans so it stays easy to read. Ligatures off: the pixel
+   font joins "fi" into a glyph that reads as "A". */
+.arcade {
+  --ink: #0b0914;
+  --night: #14111f;
+  --panel: #1f1b3a;
+  --plum: #3b2f6b;
+  --cream: #f2e7c9;
+  --orange: #ffb84d;
+  --yellow: #ffd93d;
+  --pixel: var(--font-pixel), "Courier New", monospace;
+  min-height: 100vh;
+  background: var(--night);
+  color: var(--cream);
+  font-variant-ligatures: none;
+}
+.arcade h1, .arcade h2, .arcade h3, .arcade .label, .arcade .topbar-title { font-family: var(--pixel); font-weight: 700; }
+.arcade h1, .arcade h2 { color: var(--orange); letter-spacing: 1px; }
+.arcade a { color: var(--yellow); }
+.arcade a:hover { color: var(--cream); }
+.arcade .panel { background: var(--panel); color: var(--cream); border: 4px solid var(--ink); border-radius: 0; box-shadow: 6px 6px 0 var(--ink); }
+.arcade .btn { font-family: var(--pixel); border: none; border-radius: 0; background: var(--plum); color: var(--cream); box-shadow: 3px 3px 0 var(--ink); }
+.arcade .btn-primary { background: var(--yellow); color: var(--ink); }
+.arcade .input, .arcade .select { font-family: var(--pixel); border: 3px solid var(--ink); border-radius: 0; background: var(--night); color: var(--yellow); }
+.arcade .muted { color: #a0a0b8; }   /* 7:1 on the night background */
+.arcade .error { color: #ff8fb3; }   /* pink reads on dark where the v1 red doesn't */
+.arcade .navlink { font-family: var(--pixel); border: none !important; border-radius: 0 !important; background: var(--plum) !important; color: var(--cream) !important; box-shadow: 3px 3px 0 var(--ink) !important; }
+.arcade .navlink[aria-current="page"] { background: var(--yellow) !important; color: var(--ink) !important; }
+.arcade :focus-visible { outline-color: var(--yellow); }
