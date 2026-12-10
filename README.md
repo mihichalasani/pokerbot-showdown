@@ -34,6 +34,7 @@ To try the whole show locally: `npm run dev`, then `npm run seed -- --teams 8` t
 | --- | --- |
 | `SESSION_SECRET` | Signs team login cookies. Any long random string |
 | `GM_KEY` | The game master key for `/gm` |
+| `V2_ENABLED` | `true` turns on v2 (strategy charts) for the whole app. Anything else, or unset, keeps v1. Changing it on Vercel needs a redeploy; on the backup laptop, set it in `.env.production.local` and restart |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `_TOKEN`) | Upstash Redis, set by Vercel's integration. Without it, state lives in memory: fine on one laptop, lost on restart. On Vercel the app refuses to run without it |
 
 ## Deploying
