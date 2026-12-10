@@ -31,9 +31,17 @@ export function GmRoster({ headers }: { headers: Record<string, string> }) {
     return () => { alive = false; };
   }, [headers]);
 
-  async function add(name: string, members: string[]) {
-    await api("/api/gm/teams", { method: "POST", headers, json: { name, members } });
+  /** True once added; a refused name (already taken) shows its reason and keeps the form filled in. */
+  async function add(name: string, members: string[]): Promise<boolean> {
+    try {
+      await api("/api/gm/teams", { method: "POST", headers, json: { name, members } });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't add the team");
+      return false;
+    }
+    setError("");
     await load();
+    return true;
   }
   async function remove(t: Row) {
     if (!confirm(`Remove ${t.name}? Their saved bot goes with them.`)) return;

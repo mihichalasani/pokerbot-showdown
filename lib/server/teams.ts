@@ -42,18 +42,38 @@ export async function teamByCode(code: string): Promise<Team | null> {
   return id ? getTeam(String(id)) : null;
 }
 
+/** Names match whatever the capitalization or spacing, so "Ace Bots" and "ace bots " count as one. */
+const sameName = (one: string, other: string) => one.trim().toLowerCase() === other.trim().toLowerCase();
+
+/** The color fewest teams have, earliest in the list on a tie: the first unused one while any is left. */
+export function nextColor(used: string[]): string {
+  const count = (color: string) => used.filter((taken) => taken === color).length;
+  return COLORS.reduce((best, color) => (count(color) < count(best) ? color : best));
+}
+
+/** Thrown by addTeam when another team has the name already. The message is written for the GM. */
+export class TeamNameTaken extends Error {
+  constructor(existingName: string) {
+    super(`There's already a team called ${existingName}.`);
+  }
+}
+
+/** Add a team. Names are unique (Jerome, Dec 10), so a name already in use throws TeamNameTaken. */
 export async function addTeam(name: string, members: string[]): Promise<Team> {
   const existing = await listTeams();
+  const cleanName = name.trim().slice(0, MAX_NAME);
+  const clash = existing.find((other) => sameName(other.name, cleanName));
+  if (clash) throw new TeamNameTaken(clash.name);
   const taken = new Set(existing.map((t) => t.code));
   let code = "";
   do code = Array.from({ length: CODE_LENGTH }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("");
   while (taken.has(code));
   const team: Team = {
     id: randomUUID().slice(0, 8),
-    name: name.trim().slice(0, MAX_NAME),
+    name: cleanName,
     members: members.map((m) => m.trim().slice(0, MAX_NAME)).filter(Boolean).slice(0, MAX_MEMBERS),
     code,
-    color: COLORS[existing.length % COLORS.length],
+    color: nextColor(existing.map((other) => other.color)),
     createdAt: Date.now(),
   };
   await redis(["HSET", TEAMS, team.id, JSON.stringify(team)], ["HSET", CODES, code, team.id]);

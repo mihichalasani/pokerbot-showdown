@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 /** Team name plus two member names (a third for an odd headcount). */
-export function AddTeamForm({ onAdd }: { onAdd: (name: string, members: string[]) => Promise<void> }) {
+export function AddTeamForm({ onAdd }: { onAdd: (name: string, members: string[]) => Promise<boolean> }) {
   const [name, setName] = useState("");
   const [members, setMembers] = useState(["", "", ""]);
   const [busy, setBusy] = useState(false);
@@ -12,7 +12,7 @@ export function AddTeamForm({ onAdd }: { onAdd: (name: string, members: string[]
     e.preventDefault();
     setBusy(true);
     try {
-      await onAdd(name, members.filter((m) => m.trim()));
+      if (!(await onAdd(name, members.filter((m) => m.trim())))) return;
       setName("");
       setMembers(["", "", ""]);
     } finally {
