@@ -2,12 +2,13 @@ import { effectivePhase, isLocked, type PublicEvent, type ScrimmageSummary, type
 import { getEvent } from "./event";
 import { finalMeta } from "./final";
 import { latestScrimmage } from "./scrimmage";
+import { getSnacks } from "./snacks";
 import { redis } from "./store";
 import { listTeams } from "./teams";
 
 // Everything /api/event returns, kept in one key, so each poll costs one Redis command instead of
 // four. Upstash's free tier allows 500k commands a month and polling is most of event day's use.
-// Every route that changes the event, the teams, the scrimmage or the final calls refreshSnapshot.
+// Every route that changes the event, the teams, a snack, the scrimmage or the final calls refreshSnapshot.
 
 const KEY = "pbs:snapshot";
 
@@ -28,9 +29,11 @@ interface Snapshot {
 /** Re-read the parts and rewrite the snapshot. Call after any change to one of them. */
 export async function refreshSnapshot(now = Date.now()): Promise<Snapshot> {
   const [event, teams, scrimmage, final] = await Promise.all([getEvent(), listTeams(), latestScrimmage(), finalMeta()]);
+  const looks = await getSnacks(teams.map((team) => team.id));
   const snapshot: Snapshot = {
     event,
-    teams: teams.map((team) => ({ id: team.id, name: team.name, color: team.color })),
+    // A team's picked snack rides along only once it has picked; screens fall back to its color's snack.
+    teams: teams.map((team, index) => ({ id: team.id, name: team.name, color: team.color, ...(looks[index] ? { look: looks[index] } : {}) })),
     scrimmage,
     finalAt: final?.at ?? null,
     builtAt: now,

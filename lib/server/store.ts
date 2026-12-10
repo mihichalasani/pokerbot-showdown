@@ -64,6 +64,7 @@ function memory([op, key, ...args]: Arg[]): unknown {
   switch (String(op).toUpperCase()) {
     case "GET": return (mem.get(k) as string | undefined) ?? null;
     case "SET": mem.set(k, a[0]); return "OK";
+    case "MGET": return [k, ...a].map((each) => (mem.get(each) as string | undefined) ?? null);
     case "DEL": return mem.delete(k) ? 1 : 0;
     case "INCR": { const n = Number(mem.get(k) ?? 0) + 1; mem.set(k, String(n)); return n; }
     case "HGET": return hash(k).get(a[0]) ?? null;

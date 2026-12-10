@@ -3,6 +3,7 @@
 import { useFinalPlayback, LENGTHS } from "@/components/screen/useFinalPlayback";
 import { SPEEDS } from "@/lib/client/usePlayback";
 import type { FinalResult } from "@/lib/server/final";
+import type { Look } from "@/lib/snackLook";
 import { ARCADE, ARCADE_FONT, ARCADE_TEXT } from "./arcade";
 import { SnackLeaderboard } from "./SnackLeaderboard";
 import { SnackTable } from "./SnackTable";
@@ -10,7 +11,8 @@ import { SnackTable } from "./SnackTable";
 const control = { minWidth: 44, minHeight: 36, border: "none", background: ARCADE.plum, color: ARCADE.cream, font: `700 15px ${ARCADE_FONT}`, fontVariantLigatures: "none", cursor: "pointer", boxShadow: `0 3px 0 ${ARCADE.ink}` } as const;
 
 /** The final in the Snack Squad arcade look (docs/design/snack-squad/Final.dc.html). Same playback and words as FinalShow. */
-export function SnackFinalShow({ final }: { final: FinalResult }) {
+/** `looks` maps team id to the snack it picked; teams that haven't picked show their color's snack. */
+export function SnackFinalShow({ final, looks }: { final: FinalResult; looks: Record<string, Look> }) {
   const { meta, logs } = final;
   const { names, colors, minutes, setMinutes, playback, revealed } = useFinalPlayback(final);
   const frame = playback.frame;
@@ -25,9 +27,9 @@ export function SnackFinalShow({ final }: { final: FinalResult }) {
       </header>
 
       <div style={{ flexGrow: 1, minHeight: 0, display: "flex", gap: 14, background: ARCADE.panel, border: `8px solid ${ARCADE.ink}`, padding: "4px 12px 4px 0" }}>
-        <SnackTable frame={frame} names={names} colors={colors} />
+        <SnackTable frame={frame} names={names} colors={colors} looks={meta.featured.seats.map((team) => looks[meta.teams[team].id])} />
         <div style={{ flexGrow: 1, minWidth: 0, display: "flex", paddingTop: 8 }}>
-          <SnackLeaderboard teams={meta.teams} checkpoints={final.checkpoints} revealed={revealed} total={meta.games} />
+          <SnackLeaderboard teams={meta.teams} looks={looks} checkpoints={final.checkpoints} revealed={revealed} total={meta.games} />
         </div>
       </div>
 

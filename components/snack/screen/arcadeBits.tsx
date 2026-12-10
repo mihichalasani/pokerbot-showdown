@@ -1,3 +1,4 @@
+import type { PublicEvent } from "@/lib/event";
 import { ARCADE, ARCADE_TEXT } from "../arcade";
 import { SnackSprite } from "../SnackSprite";
 
@@ -33,7 +34,7 @@ const ROSTER_SMALL = { width: 176, pixel: 3, font: 16 };
 const ROSTER_WIDE_MAX = 8;
 
 /** Every team's snack and name, bobbing one after another. */
-export function SnackRoster({ teams }: { teams: { id: string; name: string; color: string }[] }) {
+export function SnackRoster({ teams }: { teams: PublicEvent["teams"] }) {
   const size = teams.length <= ROSTER_WIDE_MAX ? ROSTER_WIDE : ROSTER_SMALL;
   const pixel = size.pixel;
   return (
@@ -41,7 +42,7 @@ export function SnackRoster({ teams }: { teams: { id: string; name: string; colo
       {teams.map((team, index) => (
         <div key={team.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, width: size.width }}>
           <div style={{ animation: `snack-bob 1s steps(1, end) ${(index % 4) * 0.25}s infinite` }}>
-            <SnackSprite color={team.color} pixel={pixel} label={`${team.name}'s snack`} />
+            <SnackSprite color={team.color} look={team.look} pixel={pixel} label={`${team.name}'s snack`} />
           </div>
           <span style={{ maxWidth: "100%", padding: "2px 8px", background: ARCADE.ink, borderLeft: `6px solid ${team.color}`, fontSize: size.font, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{team.name}</span>
         </div>

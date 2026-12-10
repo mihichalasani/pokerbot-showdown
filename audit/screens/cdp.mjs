@@ -27,7 +27,8 @@ export async function launch() {
     if (message.id && waiting.has(message.id)) {
       const { resolve, reject } = waiting.get(message.id);
       waiting.delete(message.id);
-      message.error ? reject(new Error(message.error.message)) : resolve(message.result);
+      if (message.error) reject(new Error(message.error.message));
+      else resolve(message.result);
     }
   });
   // Every call gives up after STEP_TIMEOUT_MS and names the step, so a stuck page fails loudly.

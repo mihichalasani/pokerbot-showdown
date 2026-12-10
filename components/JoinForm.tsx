@@ -23,8 +23,8 @@ export function JoinForm() {
     setBusy(true);
     setError("");
     try {
-      await api("/api/login", { method: "POST", json: { code: clean } });
-      router.push("/build");
+      const { pickSnack } = await api<{ pickSnack?: boolean }>("/api/login", { method: "POST", json: { code: clean } });
+      router.push(pickSnack ? "/snack" : "/build");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't log in");
       setBusy(false);

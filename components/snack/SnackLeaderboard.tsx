@@ -1,3 +1,4 @@
+import type { Look } from "@/lib/snackLook";
 import { useMemo } from "react";
 import { type Checkpoint, checkpointAt, standingsFromTotals } from "@/lib/finalTotals";
 import type { FinalTeam } from "@/lib/server/final";
@@ -8,7 +9,7 @@ const MAX_ROWS = 10;
 const PROGRESS_BLOCKS = 10;
 
 /** The final's standings, arcade style. Same numbers and words as components/screen/Leaderboard.tsx. */
-export function SnackLeaderboard({ teams, checkpoints, revealed, total }: { teams: FinalTeam[]; checkpoints: Checkpoint[]; revealed: number; total: number }) {
+export function SnackLeaderboard({ teams, looks, checkpoints, revealed, total }: { teams: FinalTeam[]; looks: Record<string, Look>; checkpoints: Checkpoint[]; revealed: number; total: number }) {
   const shown = checkpointAt(checkpoints, revealed);
   const standings = useMemo(() => standingsFromTotals(teams, shown), [teams, shown]);
   const played = shown?.games ?? 0;
@@ -22,7 +23,7 @@ export function SnackLeaderboard({ teams, checkpoints, revealed, total }: { team
         {standings.slice(0, MAX_ROWS).map((standing, index) => (
           <div key={teams[standing.index].id} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 17, color: index === 0 && played > 0 ? ARCADE.yellow : ARCADE.cream }}>
             <span style={{ width: 22 }}>{index + 1}</span>
-            <SnackSprite color={teams[standing.index].color} pixel={1} label={`${standing.name}'s snack`} />
+            <SnackSprite color={teams[standing.index].color} look={looks[teams[standing.index].id]} pixel={1} label={`${standing.name}'s snack`} />
             <span style={{ flexGrow: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{standing.name}</span>
             <span style={{ fontWeight: 700 }}>{standing.wins.toLocaleString()}</span>
           </div>

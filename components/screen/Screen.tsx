@@ -44,14 +44,15 @@ export function Screen({ snack }: { snack: boolean }) {
 
   const finalLoaded = final && final.meta.at === finalAt;
   if (snack) {
+    const looks = Object.fromEntries(data.teams.flatMap((team) => (team.look ? [[team.id, team.look]] : [])));
     const arcadeWaiting = <ArcadeScreen style={{ display: "grid", placeItems: "center" }}><ArcadeBar>Loading the final...</ArcadeBar></ArcadeScreen>;
     return (
       <Stage snack>
         {(phase === "setup" || phase === "learn") && <SnackWelcomeView phase={phase} teams={data.teams} />}
         {phase === "build" && <SnackBuildView ev={ev} headers={headers} />}
         {phase === "locked" && <SnackLockedView teams={data.teams} finalReady={data.finalReady} />}
-        {phase === "final" && (finalLoaded ? <SnackFinalShow key={finalAt} final={final} /> : arcadeWaiting)}
-        {phase === "results" && (finalLoaded ? <SnackResultsView final={final} /> : arcadeWaiting)}
+        {phase === "final" && (finalLoaded ? <SnackFinalShow key={finalAt} final={final} looks={looks} /> : arcadeWaiting)}
+        {phase === "results" && (finalLoaded ? <SnackResultsView final={final} looks={looks} /> : arcadeWaiting)}
       </Stage>
     );
   }
