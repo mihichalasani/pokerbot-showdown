@@ -10,7 +10,8 @@ import { ARCADE, ARCADE_TEXT } from "./arcade";
 import { SnackSprite } from "./SnackSprite";
 
 // The snack picker, after the mockup's "Choose your snack" (docs/design/snack-squad/Main.dc.html),
-// without its 3-letter tag (Jerome, Dec 10). Every pick saves at once; the last save wins.
+// without its 3-letter tag (Jerome, Dec 10). Every pick saves at once, one save at a time, so the
+// server always ends up with the newest pick. If two laptops pick, the last save wins.
 
 const PREVIEW_PIXEL = 9;
 const TILE_PIXEL = 3;
@@ -26,18 +27,28 @@ const arrow = { width: 44, height: 44, border: "none", background: ARCADE.plum, 
 export function SnackPicker({ team, initial, done }: { team: { name: string; color: string }; initial: Look; done: number }) {
   const [look, setLook] = useState(initial);
   const [status, setStatus] = useState<Status>("idle");
-  const latest = useRef(0);
+  const sending = useRef(false);
+  const waiting = useRef<Look | null>(null); // the newest pick not sent yet
 
-  async function save(next: Look) {
+  function save(next: Look) {
     setLook(next);
-    const ticket = ++latest.current; // only the newest save's answer updates the status
     setStatus("saving");
-    try {
-      await api("/api/snack", { method: "POST", json: { look: next } });
-      if (ticket === latest.current) setStatus("saved");
-    } catch {
-      if (ticket === latest.current) setStatus("failed");
+    waiting.current = next;
+    if (!sending.current) void sendWaiting();
+  }
+
+  // Saves go one at a time. Sent together, a slow one could land after a newer one and win.
+  // Clicks made while a save is on its way become one save of the newest pick.
+  async function sendWaiting() {
+    sending.current = true;
+    let failed = false;
+    while (waiting.current) {
+      const pick = waiting.current;
+      waiting.current = null;
+      failed = await api("/api/snack", { method: "POST", json: { look: pick } }).then(() => false, () => true);
     }
+    sending.current = false;
+    setStatus(failed ? "failed" : "saved");
   }
 
   // Leaving without touching anything keeps the color's snack as the pick, so the picker isn't shown again.
