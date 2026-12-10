@@ -1,9 +1,8 @@
-import { type EventState, INITIAL_EVENT, isLocked, lockTime, type Phase, PHASES } from "@/lib/event";
+import { type EventState, INITIAL_EVENT, isLocked, lockTime, MAX_BUILD_MINUTES, MIN_BUILD_MINUTES, type Phase, PHASES } from "@/lib/event";
 import { redis } from "./store";
 
 /** The event record. Saves read it inside Redis too (saveGate.ts), so it is the only lock state. */
 export const EVENT_KEY = "pbs:event";
-const MAX_BUILD_MINUTES = 180;
 
 export async function getEvent(): Promise<EventState> {
   const [raw] = await redis(["GET", EVENT_KEY]);
@@ -22,13 +21,21 @@ export type EventAction =
   | { type: "lock" }
   | { type: "reset" };
 
-const minutes = (m: unknown) => Math.min(MAX_BUILD_MINUTES, Math.max(1, Math.round(Number(m) || 0)));
+/** Whole minutes, capped at the maximum, or null for a blank, zero or negative time (an empty box mustn't start a 1-minute build). */
+function minutes(input: unknown): number | null {
+  const rounded = Math.round(Number(input));
+  if (!Number.isFinite(rounded) || rounded < MIN_BUILD_MINUTES) return null;
+  return Math.min(MAX_BUILD_MINUTES, rounded);
+}
 
 /** Parse a GM action from a request body, or null if it isn't one. */
 export function parseAction(body: unknown): EventAction | null {
   const b = (body ?? {}) as Record<string, unknown>;
   if (b.type === "phase" && PHASES.includes(b.phase as Phase)) return { type: "phase", phase: b.phase as Phase };
-  if (b.type === "startBuild" || b.type === "extend") return { type: b.type, minutes: minutes(b.minutes) };
+  if (b.type === "startBuild" || b.type === "extend") {
+    const length = minutes(b.minutes);
+    return length === null ? null : { type: b.type, minutes: length };
+  }
   if (b.type === "lock" || b.type === "reset") return { type: b.type };
   return null;
 }
