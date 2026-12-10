@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { NavLinks } from "@/components/NavLinks";
 import { SampleGame } from "@/components/test/SampleGame";
+import { SquareResults } from "@/components/test/SquareResults";
 import { TestPanel } from "@/components/test/TestPanel";
 import { TestResults } from "@/components/test/TestResults";
 import { TopBar } from "@/components/TopBar";
@@ -88,6 +89,7 @@ export function Builder({ team, initial, done, v2 }: { team: TeamInfo; initial: 
         </aside>
       </div>
 
+      {test.result?.squares && <SquareResults squares={test.result.squares} />}
       {test.result && <SampleGame key={test.result.sample.logs.length + ":" + test.result.wins} s={test.result.sample} />}
     </main>
   );
