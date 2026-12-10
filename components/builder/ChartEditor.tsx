@@ -11,7 +11,7 @@ type Update = (fn: (config: ChartConfig) => ChartConfig) => void;
 const cellStyle = { padding: 6, borderBottom: "2px solid var(--fold)" } as const;
 
 /** The v2 post-flop chart: one action per hand category and betting situation, plus the short-stack limit. */
-export function ChartEditor({ config, update }: { config: ChartConfig; update: Update }) {
+export function ChartEditor({ config, update, note }: { config: ChartConfig; update: Update; note?: string }) {
   const setSquare = (category: PostflopCategory, situation: PostflopSituation, action: PostflopAction) =>
     update((current) => ({
       ...current,
@@ -21,6 +21,7 @@ export function ChartEditor({ config, update }: { config: ChartConfig; update: U
   return (
     <div style={{ display: "grid", gap: 14, minWidth: 0 }}>
       <h3 style={{ fontSize: 19 }}>After the flop</h3>
+      {note && <p role="status" style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>{note}</p>}
       <div style={{ overflowX: "auto" }}>
         <table style={{ borderCollapse: "collapse", width: "100%" }}>
           <thead>

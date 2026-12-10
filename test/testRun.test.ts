@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { STARTER_CHART } from "../lib/bot/chartStarter";
 import { STARTER_CONFIG } from "../lib/bot/config";
 import { STARTING_STACK } from "../lib/poker/blinds";
 import { blankCounters, lineOf } from "../lib/poker/stats";
@@ -74,4 +75,12 @@ test("coach notes react to the stats", () => {
 
   const winner = coachNotes({ ...base, stats: lineOf({ ...c, vpip: 250, pfr: 200, bets: 150 }), winRate: 0.4 }, STARTER_CONFIG);
   assert.ok(winner.some((n) => n.tone === "good"));
+});
+
+test("a chart bot's practice run plays the chart and leaves out the v1 coach notes", () => {
+  const chart = runTest({ config: STARTER_CHART, opponents: ["tight", "loose"], games: 12 });
+  assert.equal(chart.games, 12);
+  assert.equal(chart.notes, undefined);
+  assert.ok(chart.sample.logs.some((log) => JSON.stringify(log).includes("the chart says")));
+  assert.ok(Array.isArray(runTest({ config: STARTER_CONFIG, opponents: ["tight", "loose"], games: 12 }).notes));
 });

@@ -1,23 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type BotConfig, STARTER_CONFIG } from "@/lib/bot/config";
-import { fitToSwitch, type TeamConfig } from "@/lib/bot/teamConfig";
+import { fitToSwitch, starterFor, type TeamConfig } from "@/lib/bot/teamConfig";
 import type { ConfigVersion, VersionMeta } from "@/lib/server/configs";
 import { api } from "./api";
 
 /** How often to check whether a teammate saved on their laptop. Slow, to save Redis commands. */
 const POLL_MS = 30_000;
 
-/** The v1 builder edits slider bots only. A chart keeps its starting-hands grid and takes the v1 starter for the rest. */
-const sliderConfig = (config: TeamConfig | undefined): BotConfig => (config ? fitToSwitch(config, false).config as BotConfig : STARTER_CONFIG);
 
 /**
  * The config being edited, and its sync with the server: save as a new version, spot a newer
- * version from a teammate, and warn before leaving with unsaved changes.
+ * version from a teammate, and warn before leaving with unsaved changes. A save of the other kind
+ * than the V2_ENABLED switch asks for is fitted to it (teamConfig.ts).
  */
-export function useConfigSync(initial: ConfigVersion | null) {
-  const [config, setConfigState] = useState<BotConfig>(sliderConfig(initial?.config));
+export function useConfigSync(initial: ConfigVersion | null, v2: boolean) {
+  const [config, setConfigState] = useState<TeamConfig>(() => (initial ? fitToSwitch(initial.config, v2).config : starterFor(v2)));
   const [saved, setSaved] = useState<VersionMeta | null>(initial ? { v: initial.v, savedAt: initial.savedAt } : null);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -25,7 +23,7 @@ export function useConfigSync(initial: ConfigVersion | null) {
   const [remote, setRemote] = useState<VersionMeta | null>(null); // a teammate's newer save
   const known = useRef(initial?.v ?? 0); // newest version this laptop has seen or chosen to ignore
 
-  const update = useCallback((fn: (c: BotConfig) => BotConfig) => {
+  const update = useCallback((fn: (c: TeamConfig) => TeamConfig) => {
     setConfigState(fn);
     setDirty(true);
   }, []);
@@ -52,11 +50,11 @@ export function useConfigSync(initial: ConfigVersion | null) {
     const { latest } = await api<{ latest: ConfigVersion | null }>("/api/team");
     if (!latest) return;
     known.current = latest.v;
-    setConfigState(sliderConfig(latest.config));
+    setConfigState(fitToSwitch(latest.config, v2).config);
     setSaved({ v: latest.v, savedAt: latest.savedAt });
     setDirty(false);
     setRemote(null);
-  }, []);
+  }, [v2]);
 
   const ignoreRemote = useCallback(() => {
     if (remote) known.current = remote.v;
