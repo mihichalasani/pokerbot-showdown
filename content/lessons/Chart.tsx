@@ -10,11 +10,11 @@ import { boardFor, ROW_EXAMPLES, rowOf } from "./chartExamples";
 // No ready-made chart (Jerome, Dec 10): teams still choose every square themselves.
 
 const RULES_OF_THUMB: Record<string, string> = {
-  monster: "Bet when it's checked to you. Raise a small bet, and at least call a big one. You want the pot big.",
-  strong: "Bet when it's checked to you, and call bets. You're usually ahead.",
-  medium: "Check or bet small when it's checked to you. Call a small bet, fold to a big one.",
-  draw: "Check or bet small. A small bet is often worth a call, a big one usually isn't.",
-  nothing: "Check when you can, and fold to any bet.",
+  monster: "A good start is to bet when it's checked to you, raise a small bet, and at least call a big one. You usually want the pot big.",
+  strong: "A good start is to bet when it's checked to you and call bets. You're usually ahead.",
+  medium: "A good start is to check or bet small when it's checked to you, call a small bet, and fold to a big one.",
+  draw: "A good start is to check or bet small. A small bet is usually worth a call, a big one usually isn't.",
+  nothing: "A good start is to check when you can and fold to bets.",
 };
 
 export function Body() {
@@ -30,6 +30,7 @@ export function Body() {
             </P>
           );
         })}
+        <P>These are a starting point, not the best chart. Test changes: bluff some NOTHING hands, raise some draws, and see what your squares say.</P>
       </Section>
       <Section title="Columns: what the others did">
         <P><strong>{SITUATION_LABELS["checked-to"]}</strong>: nobody has bet yet on this card. <strong>{SITUATION_LABELS["small-bet"]}</strong>: someone bet half the pot or less. <strong>{SITUATION_LABELS["big-bet"]}</strong>: someone bet more than half the pot, or raised.</P>
@@ -58,7 +59,7 @@ const QUESTIONS = [
     question: "Your bot has a DRAW and faces a BIG BET. What does the rule of thumb say?",
     options: ["FOLD", "CALL", "RAISE 2/3"],
     answer: 0,
-    explain: "A big bet asks a draw to pay too much for the cards it still needs. Fold.",
+    explain: "A big bet usually asks a draw to pay too much for the cards it still needs, so a good start is to fold.",
     hint: "Look at the rule of thumb for the DRAW row.",
   },
 ];
