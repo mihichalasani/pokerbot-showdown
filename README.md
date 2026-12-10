@@ -44,7 +44,7 @@ Live at https://pokerbot-showdown.vercel.app (Vercel project `pokerbot-showdown`
 
 - **Deploys only happen from a laptop:** `vercel deploy --prod`. The project has no Git integration, so pushing to GitHub doesn't change the live site. That is the deploy freeze: don't run it the day before the event.
 - **Production env** holds `SESSION_SECRET` and `GM_KEY` (both secret), plus the Upstash Redis database `pokerbot-showdown-redis` (free plan, `iad1`, from the project's Storage tab). Redis is connected to Production only, so `npm run dev` never touches live data.
-- **The GM key** is in `.env.production.local`, which git and `.vercelignore` both leave out. To see it on another laptop, open the project's Environment Variables on vercel.com.
+- **The GM key** is in `.env.production.local`, which git and `.vercelignore` both leave out. Vercel stores it as a Secret and never shows it again, so that file is the only copy: keep it in a password manager too. Lost it? Set a new one with `vercel env rm GM_KEY production`, then `vercel env add GM_KEY production --sensitive`, then `vercel deploy --prod`.
 - **Laptop backup:** `npm run build && npm start` on one laptop. It reads `.env.production.local` (same GM key) and keeps state in memory.
 
 ## Where things live
