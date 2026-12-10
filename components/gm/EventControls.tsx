@@ -7,8 +7,12 @@ import { clock, type useEvent } from "@/lib/client/useEvent";
 
 type Ev = ReturnType<typeof useEvent>;
 
-/** Asked before any button that would let teams save again once bots are locked (Jerome, Dec 10). */
-const REOPEN_CONFIRM = "This reopens saving for every team. Continue?";
+/**
+ * Asked before any button that would let teams save again once bots are locked (Jerome, Dec 10).
+ * Only then does the request carry `reopen`, which the server needs before it reopens (gmAction.ts).
+ */
+const REOPEN_CONFIRM = "This reopens saving for every team.";
+const REOPEN_CONFIRM_WITH_FINAL = "This reopens saving for every team and throws away the final you ran.";
 const RESULTS_CONFIRM = "Show the results now? This reveals the winner on the projector.";
 
 /** Move the event through its phases and run the build clock. */
@@ -18,7 +22,9 @@ export function EventControls({ ev, headers }: { ev: Ev; headers: Record<string,
   const [error, setError] = useState("");
   const { data, phase, now } = ev;
   const locked = phase === "locked" || phase === "final" || phase === "results";
-  const reopenConfirm = locked ? REOPEN_CONFIRM : undefined;
+  const reopenConfirm = !locked ? undefined : data?.finalReady ? REOPEN_CONFIRM_WITH_FINAL : REOPEN_CONFIRM;
+  /** The request for a button that reopens saving once locked: flagged, since the GM is asked first. */
+  const reopening = (body: object) => (locked ? { ...body, reopen: true } : body);
   const minutesOk = Number.isFinite(minutes) && minutes >= MIN_BUILD_MINUTES && minutes <= MAX_BUILD_MINUTES;
 
   async function act(body: object, confirmText?: string) {
@@ -30,6 +36,7 @@ export function EventControls({ ev, headers }: { ev: Ev; headers: Record<string,
       await ev.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "That didn't work");
+      await ev.refresh().catch(() => { /* the next poll catches up */ }); // a refused reopen: the next click asks first
     } finally {
       setBusy(false);
     }
@@ -51,14 +58,14 @@ export function EventControls({ ev, headers }: { ev: Ev; headers: Record<string,
         <span role="status" style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 28 }}>{status}</span>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-        {btn("Setup", { type: "phase", phase: "setup" }, phase === "setup", false, reopenConfirm)}
-        {btn("Lessons", { type: "phase", phase: "learn" }, phase === "learn", false, reopenConfirm)}
+        {btn("Setup", reopening({ type: "phase", phase: "setup" }), phase === "setup", false, reopenConfirm)}
+        {btn("Lessons", reopening({ type: "phase", phase: "learn" }), phase === "learn", false, reopenConfirm)}
         <span style={{ width: 8 }} />
         <label className="label" htmlFor="build-min">Build</label>
         <input id="build-min" className="input" type="number" min={MIN_BUILD_MINUTES} max={MAX_BUILD_MINUTES} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} style={{ width: 80, minHeight: 36, borderWidth: 2 }} />
         <span>min</span>
-        {btn("Start build", { type: "startBuild", minutes }, !minutesOk, phase !== "build", phase === "build" ? "Restart the build clock from now?" : reopenConfirm)}
-        {btn("+5 min", { type: "extend", minutes: 5 }, phase !== "build" && phase !== "locked", false, reopenConfirm)}
+        {btn("Start build", reopening({ type: "startBuild", minutes }), !minutesOk, phase !== "build", phase === "build" ? "Restart the build clock from now?" : reopenConfirm)}
+        {btn("+5 min", reopening({ type: "extend", minutes: 5 }), phase !== "build" && phase !== "locked", false, reopenConfirm)}
         {btn("Lock now", { type: "lock" }, phase !== "build", false, "Lock every bot now? Teams can't save after this.")}
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
