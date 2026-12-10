@@ -1,4 +1,4 @@
-import { parseConfig } from "@/lib/bot/config";
+import { parseTeamConfig } from "@/lib/bot/teamConfig";
 import { type EventState, PHASES } from "@/lib/event";
 import { type ConfigVersion, exportVersions, restoreVersions } from "./configs";
 import { getEvent, restoreEvent } from "./event";
@@ -12,6 +12,9 @@ import { listTeams, removeTeam, restoreTeam, type Team } from "./teams";
 // backup laptop, and the event carries on. Scrimmages and the final aren't kept: re-run them there.
 
 const FORMAT = "pokerbot-showdown-backup";
+// A backup keeps every saved bot as it was, chart bots too, whatever the backup laptop's V2_ENABLED.
+// What plays is still decided by the switch when the final asks for configs (fitToSwitch).
+const CHARTS_ALLOWED = true;
 const VERSION = 1;
 
 interface TeamBackup {
@@ -75,7 +78,7 @@ export async function importBackup(backup: Backup): Promise<void> {
   for (const team of current) await removeTeam(team.id);
   for (const entry of backup.teams) {
     await restoreTeam(entry.team);
-    const versions = entry.versions.map((version) => ({ v: version.v, savedAt: version.savedAt, config: parseConfig(version.config).config }));
+    const versions = entry.versions.map((version) => ({ v: version.v, savedAt: version.savedAt, config: parseTeamConfig(version.config, CHARTS_ALLOWED).config }));
     await restoreVersions(entry.team.id, entry.counter, versions);
     const lessons = Object.entries(entry.lessons);
     if (lessons.length) await redis(...lessons.map(([lesson, at]) => ["HSET", progressKey(entry.team.id), lesson, String(at)]));
