@@ -7,12 +7,18 @@ import { clock, type useEvent } from "@/lib/client/useEvent";
 
 type Ev = ReturnType<typeof useEvent>;
 
+/** Asked before any button that would let teams save again once bots are locked (Jerome, Dec 10). */
+const REOPEN_CONFIRM = "This reopens saving for every team. Continue?";
+const RESULTS_CONFIRM = "Show the results now? This reveals the winner on the projector.";
+
 /** Move the event through its phases and run the build clock. */
 export function EventControls({ ev, headers }: { ev: Ev; headers: Record<string, string> }) {
   const [minutes, setMinutes] = useState(DEFAULT_BUILD_MINUTES);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { data, phase, now } = ev;
+  const locked = phase === "locked" || phase === "final" || phase === "results";
+  const reopenConfirm = locked ? REOPEN_CONFIRM : undefined;
 
   async function act(body: object, confirmText?: string) {
     if (confirmText && !confirm(confirmText)) return;
@@ -44,19 +50,19 @@ export function EventControls({ ev, headers }: { ev: Ev; headers: Record<string,
         <span role="status" style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 28 }}>{status}</span>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-        {btn("Setup", { type: "phase", phase: "setup" }, phase === "setup")}
-        {btn("Lessons", { type: "phase", phase: "learn" }, phase === "learn")}
+        {btn("Setup", { type: "phase", phase: "setup" }, phase === "setup", false, reopenConfirm)}
+        {btn("Lessons", { type: "phase", phase: "learn" }, phase === "learn", false, reopenConfirm)}
         <span style={{ width: 8 }} />
         <label className="label" htmlFor="build-min">Build</label>
         <input id="build-min" className="input" type="number" min={1} max={180} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} style={{ width: 80, minHeight: 36, borderWidth: 2 }} />
         <span>min</span>
-        {btn("Start build", { type: "startBuild", minutes }, false, phase !== "build", phase === "build" ? "Restart the build clock from now?" : undefined)}
-        {btn("+5 min", { type: "extend", minutes: 5 }, phase !== "build" && phase !== "locked")}
+        {btn("Start build", { type: "startBuild", minutes }, false, phase !== "build", phase === "build" ? "Restart the build clock from now?" : reopenConfirm)}
+        {btn("+5 min", { type: "extend", minutes: 5 }, phase !== "build" && phase !== "locked", false, reopenConfirm)}
         {btn("Lock now", { type: "lock" }, phase !== "build", false, "Lock every bot now? Teams can't save after this.")}
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         {btn("Show the final", { type: "phase", phase: "final" }, !data?.finalReady || phase === "final", !!data?.finalReady && phase === "locked")}
-        {btn("Show results", { type: "phase", phase: "results" }, !data?.finalReady || phase === "results")}
+        {btn("Show results", { type: "phase", phase: "results" }, !data?.finalReady || phase === "results", false, RESULTS_CONFIRM)}
         <span style={{ flexGrow: 1 }} />
         {btn("Reset event", { type: "reset" }, false, false, "Reset the event? This clears the clock, scrimmages and the final. Teams and their bots stay.")}
       </div>
