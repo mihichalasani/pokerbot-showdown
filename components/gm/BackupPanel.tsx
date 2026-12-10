@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { api } from "@/lib/client/api";
 import type { useEvent } from "@/lib/client/useEvent";
 
 type Props = { ev: ReturnType<typeof useEvent>; headers: Record<string, string>; onImported: () => void };
@@ -41,7 +42,18 @@ export function BackupPanel({ ev, headers, onImported }: Props) {
     }
     const teams = Array.isArray(backup.teams) ? backup.teams.length : 0;
     const made = Number.isFinite(backup.exportedAt) ? ` made at ${time(backup.exportedAt!)}` : "";
-    if (!confirm(`Replace every team and bot on this server with the ${teams} teams in this backup${made}?`)) return;
+    let here: { teams: unknown[]; store: string };
+    try {
+      here = await api("/api/gm/teams", { headers });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't check this server's teams.");
+      return;
+    }
+    // Redis means the live site; the backup laptop runs on the memory store (Jerome, Dec 10).
+    const replace = here.store === "redis"
+      ? `This is the live site. Replace its ${here.teams.length} teams`
+      : `Replace the ${here.teams.length} teams on this laptop`;
+    if (!confirm(`${replace} with the ${teams} teams in this backup${made}? The final and scrimmage are cleared too.`)) return;
     setBusy(true);
     try {
       const response = await fetch("/api/gm/backup", { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(backup) });

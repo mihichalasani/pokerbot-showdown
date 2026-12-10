@@ -17,6 +17,9 @@ export async function saveScrimmage(s: Omit<ScrimmageSummary, "n">): Promise<Scr
   return saved;
 }
 
+/** Every key scrimmages use. */
+export const SCRIMMAGE_KEYS = [KEY, COUNTER];
+
 export async function clearScrimmages(): Promise<void> {
-  await redis(["DEL", KEY], ["DEL", COUNTER]);
+  await redis(...SCRIMMAGE_KEYS.map((key) => ["DEL", key]));
 }

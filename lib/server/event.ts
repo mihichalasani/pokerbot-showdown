@@ -68,7 +68,5 @@ export async function applyAction(a: EventAction, now: number): Promise<EventSta
   return setEvent(nextEvent(await getEvent(), a, now));
 }
 
-/** Put the event back exactly as a backup has it. The lock lives in this record, so a locked event stays locked. */
-export async function restoreEvent(e: EventState): Promise<EventState> {
-  return setEvent({ ...INITIAL_EVENT, ...e });
-}
+/** The command that puts the event back exactly as a backup has it. The lock lives in this record, so a locked event stays locked. */
+export const restoreEventCommand = (e: EventState) => ["SET", EVENT_KEY, JSON.stringify({ ...INITIAL_EVENT, ...e })];

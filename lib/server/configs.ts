@@ -48,12 +48,12 @@ export async function exportVersions(team: string): Promise<{ counter: number; v
   return { counter: Number(counter ?? 0), versions: ((raw ?? []) as string[]).map((j) => JSON.parse(j) as ConfigVersion) };
 }
 
-/** Replace a team's versions with a backup's (newest first), keeping the version numbers. */
-export async function restoreVersions(team: string, counter: number, versions: ConfigVersion[]): Promise<void> {
+/** The commands that set a team's versions to a backup's (newest first), keeping the version numbers. */
+export function restoreVersionCommands(team: string, counter: number, versions: ConfigVersion[]): (string | number)[][] {
   const oldestFirst = [...versions].slice(0, KEEP_VERSIONS).reverse();
-  await redis(
+  return [
     ...configKeys(team).map((key) => ["DEL", key]),
     ["SET", counterKey(team), counter],
     ...oldestFirst.map((version) => ["LPUSH", listKey(team), JSON.stringify(version)]),
-  );
+  ];
 }

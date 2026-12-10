@@ -1,17 +1,19 @@
 import { parseTeamConfig } from "@/lib/bot/teamConfig";
 import { type Look, parseLook } from "@/lib/snackLook";
 import { type EventState, PHASES } from "@/lib/event";
-import { type ConfigVersion, exportVersions, restoreVersions } from "./configs";
-import { getEvent, restoreEvent } from "./event";
+import { type ConfigVersion, exportVersions, restoreVersionCommands } from "./configs";
+import { getEvent, restoreEventCommand } from "./event";
+import { finalKeys, finalMeta } from "./final";
 import { progressKey } from "./progress";
 import { refreshSnapshot } from "./snapshot";
-import { getSnacks, setSnack } from "./snacks";
-import { pairs, redis } from "./store";
-import { listTeams, removeTeam, restoreTeam, type Team } from "./teams";
+import { SCRIMMAGE_KEYS } from "./scrimmage";
+import { getSnacks, snackKey } from "./snacks";
+import { pairs, redis, transaction } from "./store";
+import { listTeams, restoreTeamCommands, ROSTER_KEYS, type Team, teamKeys } from "./teams";
 
 // The backup file: every team, join code, saved bot version, lesson check mark, picked snack and the event state
 // (phase, clock, lock). If the live site fails, the GM downloads it from /gm and imports it on the
-// backup laptop, and the event carries on. Scrimmages and the final aren't kept: re-run them there.
+// backup laptop, and the event carries on. Scrimmages and the final aren't kept: an import clears them, so re-run them there.
 
 const FORMAT = "pokerbot-showdown-backup";
 // A backup keeps every saved bot as it was, chart bots too, whatever the backup laptop's V2_ENABLED.
@@ -76,20 +78,37 @@ export function backupProblem(input: unknown): string | null {
 }
 
 /**
- * Replace every team, bot and the event with the backup's. Teams not in the backup are removed, so
- * importing the same file twice gives the same state. Configs pass through the normal validation.
+ * Each team's newest saves restored by an import (Jerome, Dec 10). The whole import goes to Redis as one
+ * request, and Upstash refuses requests over 1 MB: 10 teams with all 50 saves of about 2.3 KB each
+ * would pass it. Older saves aren't shown anywhere, and the version numbers carry on from the counter.
  */
-export async function importBackup(backup: Backup): Promise<void> {
-  const current = await listTeams();
-  for (const team of current) await removeTeam(team.id);
-  for (const entry of backup.teams) {
-    await restoreTeam(entry.team);
-    const versions = entry.versions.map((version) => ({ v: version.v, savedAt: version.savedAt, config: parseTeamConfig(version.config, CHARTS_ALLOWED).config }));
-    await restoreVersions(entry.team.id, entry.counter, versions);
-    const lessons = Object.entries(entry.lessons);
-    if (lessons.length) await redis(...lessons.map(([lesson, at]) => ["HSET", progressKey(entry.team.id), lesson, String(at)]));
-    if (entry.snack) await setSnack(entry.team.id, entry.snack);
-  }
-  await restoreEvent(backup.event);
+export const IMPORT_VERSIONS = 10;
+
+type Write = (...commands: (string | number)[][]) => Promise<unknown[]>;
+
+/**
+ * Replace every team, bot and the event with the backup's, and clear the final and scrimmage, which
+ * belong to the old teams. Teams not in the backup are removed, so importing the same file twice gives
+ * the same state. All of it is one transaction: if it fails, nothing on the server has changed.
+ * `write` is the transaction; tests swap it to check that nothing is written before it.
+ */
+export async function importBackup(backup: Backup, write: Write = transaction): Promise<void> {
+  const [current, final] = await Promise.all([listTeams(), finalMeta()]);
+  const clear = [...ROSTER_KEYS, ...current.flatMap((team) => teamKeys(team.id)), ...finalKeys(final), ...SCRIMMAGE_KEYS];
+  const restore = backup.teams.flatMap((entry) => {
+    const id = entry.team.id;
+    const versions = entry.versions.slice(0, IMPORT_VERSIONS)
+      .map((version) => ({ v: version.v, savedAt: version.savedAt, config: parseTeamConfig(version.config, CHARTS_ALLOWED).config }));
+    const lessons = Object.entries(entry.lessons).map(([lesson, at]) => ["HSET", progressKey(id), lesson, String(at)]);
+    const look = entry.snack ? parseLook(entry.snack) : null;
+    return [
+      ...teamKeys(id).map((key) => ["DEL", key]),
+      ...restoreTeamCommands(entry.team),
+      ...restoreVersionCommands(id, entry.counter, versions),
+      ...lessons,
+      ...(look ? [["SET", snackKey(id), JSON.stringify(look)]] : []),
+    ];
+  });
+  await write(...clear.map((key) => ["DEL", key]), ...restore, restoreEventCommand(backup.event));
   await refreshSnapshot();
 }

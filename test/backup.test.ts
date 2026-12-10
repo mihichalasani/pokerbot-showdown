@@ -4,10 +4,12 @@ import { GET as download, POST as upload } from "../app/api/gm/backup/route";
 import { STARTER_CHART } from "../lib/bot/chartStarter";
 import { STARTER_CONFIG } from "../lib/bot/config";
 import { isLocked } from "../lib/event";
-import { type Backup, exportBackup } from "../lib/server/backup";
+import { type Backup, exportBackup, IMPORT_VERSIONS, importBackup } from "../lib/server/backup";
 import { exportVersions, saveConfig } from "../lib/server/configs";
 import { applyAction, getEvent } from "../lib/server/event";
+import { finalMeta, saveFinal } from "../lib/server/final";
 import { markDone } from "../lib/server/progress";
+import { latestScrimmage, saveScrimmage } from "../lib/server/scrimmage";
 import { addTeam, listTeams, removeTeam, teamByCode } from "../lib/server/teams";
 
 const request = (method: string, body?: unknown, key = "gm") =>
@@ -67,4 +69,40 @@ test("only the GM can export or import, and bad files are refused with a reason"
     { team: { id: "b", name: "B", members: [], code: "AAAAAA", color: "#000", createdAt: 0 }, counter: 0, versions: [], lessons: {} },
   ] };
   assert.match((await (await upload(request("POST", duplicate))).json()).error, /share the join code/);
+});
+
+test("an import is one step: if it fails, the server keeps every team, bot, final and scrimmage", async () => {
+  await wipe();
+  const team = await addTeam("Still here", ["Ana"]);
+  await saveConfig(team.id, STARTER_CONFIG);
+  await saveScrimmage({ at: 1, games: 10, standings: [] });
+  await saveFinal({ seed: "1", at: 1, games: 2, engine: "test", teams: [], game: 0, seats: [] }, [], []);
+  const file = { ...(await exportBackup()), teams: [] };
+  const before = await serverState();
+
+  const failing = async () => { throw new Error("redis 500"); };
+  await assert.rejects(importBackup(file, failing), /redis 500/);
+  assert.deepEqual(await serverState(), before);
+  assert.ok(await finalMeta(), "the final is still there");
+  assert.ok(await latestScrimmage(), "the scrimmage is still there");
+  await wipe();
+});
+
+test("an import clears the old final and scrimmage and keeps each team's newest saves", async () => {
+  await wipe();
+  const team = await addTeam("Many saves", ["Ana"]);
+  for (let save = 1; save <= IMPORT_VERSIONS + 5; save++) await saveConfig(team.id, { ...STARTER_CONFIG, bluff: save / 100 });
+  const file = await exportBackup();
+  await saveScrimmage({ at: 1, games: 10, standings: [] });
+  await saveFinal({ seed: "1", at: 1, games: 2, engine: "test", teams: [], game: 0, seats: [] }, [], []);
+
+  await importBackup(file);
+  assert.equal(await finalMeta(), null);
+  assert.equal(await latestScrimmage(), null);
+  const { counter, versions } = await exportVersions(team.id);
+  assert.equal(versions.length, IMPORT_VERSIONS);
+  assert.equal(versions[0].v, IMPORT_VERSIONS + 5, "the newest save is kept");
+  assert.equal(counter, IMPORT_VERSIONS + 5, "the next save carries on the numbering");
+  assert.equal((await saveConfig(team.id, STARTER_CONFIG))?.v, IMPORT_VERSIONS + 6);
+  await wipe();
 });

@@ -21,11 +21,23 @@ function refuseMemoryOnVercel() {
 export const commandsSent = { count: 0 };
 
 /** Run Redis commands in order and return each result. */
-export async function redis(...commands: Arg[][]): Promise<unknown[]> {
+export function redis(...commands: Arg[][]): Promise<unknown[]> {
+  return send("pipeline", commands);
+}
+
+/**
+ * Run Redis commands as one transaction (MULTI/EXEC): all of them land, or none do, and nothing else
+ * runs in between. The memory store runs them synchronously, which gives the same guarantee.
+ */
+export function transaction(...commands: Arg[][]): Promise<unknown[]> {
+  return send("multi-exec", commands);
+}
+
+async function send(endpoint: "pipeline" | "multi-exec", commands: Arg[][]): Promise<unknown[]> {
   commandsSent.count += commands.length;
   refuseMemoryOnVercel();
   if (STORE_KIND === "memory") return commands.map(memory);
-  const r = await fetch(`${REDIS_URL}/pipeline`, {
+  const r = await fetch(`${REDIS_URL}/${endpoint}`, {
     method: "POST", cache: "no-store", signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
     headers: { Authorization: `Bearer ${REDIS_TOKEN}` }, body: JSON.stringify(commands.map((c) => c.map(String))),
   });
