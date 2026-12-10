@@ -80,15 +80,18 @@ export async function addTeam(name: string, members: string[]): Promise<Team> {
   return team;
 }
 
+/** Every key of a team's own: its saves, lesson progress and snack. */
+export const teamKeys = (id: string) => [...configKeys(id), progressKey(id), snackKey(id)];
+/** The two hashes listing every team, for replacing the whole roster at once. */
+export const ROSTER_KEYS = [TEAMS, CODES];
+
 export async function removeTeam(id: string): Promise<boolean> {
   const team = await getTeam(id);
   if (!team) return false;
   // Its saves, lesson progress and snack go too, so a deleted team leaves nothing behind.
-  await redis(["HDEL", TEAMS, id], ["HDEL", CODES, team.code], ...[...configKeys(id), progressKey(id), snackKey(id)].map((k) => ["DEL", k]));
+  await redis(["HDEL", TEAMS, id], ["HDEL", CODES, team.code], ...teamKeys(id).map((k) => ["DEL", k]));
   return true;
 }
 
-/** Put a team back exactly as a backup has it, join code included, so teams log in as before. */
-export async function restoreTeam(team: Team): Promise<void> {
-  await redis(["HSET", TEAMS, team.id, JSON.stringify(team)], ["HSET", CODES, team.code, team.id]);
-}
+/** The commands that put a team back exactly as a backup has it, join code included. */
+export const restoreTeamCommands = (team: Team) => [["HSET", TEAMS, team.id, JSON.stringify(team)], ["HSET", CODES, team.code, team.id]];

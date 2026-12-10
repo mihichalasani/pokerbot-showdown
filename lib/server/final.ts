@@ -59,8 +59,12 @@ export async function getFinal(): Promise<FinalResult | null> {
   return { meta, checkpoints, logs: parts.flatMap((p) => (p ? (JSON.parse(String(p)) as HandLog[]) : [])) };
 }
 
-export async function clearFinal(): Promise<void> {
-  const meta = await finalMeta();
+/** Every key the final uses, for the result described by `meta` (null: no final). */
+export function finalKeys(meta: FinalMeta | null): string[] {
   const chunks = meta?.featured.chunks ?? 0;
-  await redis(["DEL", META], ["DEL", TOTALS], ...Array.from({ length: chunks }, (_, i) => ["DEL", chunkKey(i)]));
+  return [META, TOTALS, ...Array.from({ length: chunks }, (_, i) => chunkKey(i))];
+}
+
+export async function clearFinal(): Promise<void> {
+  await redis(...finalKeys(await finalMeta()).map((key) => ["DEL", key]));
 }
