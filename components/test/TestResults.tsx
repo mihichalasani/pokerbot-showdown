@@ -64,7 +64,7 @@ export function TestResults({ r }: { r: TestResult }) {
         ))}
       </div>
 
-      <div style={{ display: "grid", gap: 8 }}>
+      {r.notes && <div style={{ display: "grid", gap: 8 }}>
         <h3 style={{ fontSize: 17 }}>Coach notes</h3>
         {r.notes.length === 0 && <p style={{ margin: 0, fontSize: 14 }}>Nothing stands out. Try a different mix of opponents, or change one setting at a time and compare.</p>}
         {r.notes.map((n, i) => (
@@ -72,7 +72,7 @@ export function TestResults({ r }: { r: TestResult }) {
             <strong>{n.tone === "good" ? "Working: " : "Try: "}</strong>{n.text}
           </p>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

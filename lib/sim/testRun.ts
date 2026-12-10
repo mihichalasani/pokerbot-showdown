@@ -1,4 +1,4 @@
-import type { BotConfig } from "../bot/config";
+import { isChart, type TeamConfig } from "../bot/teamConfig";
 import { type HouseBot, houseBot } from "../bot/house";
 import { STARTING_STACK } from "../poker/blinds";
 import { lineOf, type StatLine } from "../poker/stats";
@@ -19,7 +19,7 @@ const WORST_HANDS = 4;
 const PLAYER_CONTENDER = 0;
 
 export interface TestRequest {
-  config: BotConfig;
+  config: TeamConfig;
   opponents: HouseBot["id"][];
   color?: string; // the team's robot color, for replays
   games?: number;
@@ -45,7 +45,8 @@ export interface TestResult {
   avgFinish: number;
   placeCounts: number[]; // index 0 = times finished 1st
   stats: StatLine;
-  notes: CoachNote[];
+  /** Left out for chart bots: the v1 notes talk about sliders (Jerome, Dec 10). */
+  notes?: CoachNote[];
   sample: SampleGame;
   cellStats?: ChartCellStats[];
 }
@@ -72,7 +73,7 @@ export function finishTest(req: TestRequest, series: PoolResult): TestResult {
     ...summary,
     wins: me.wins,
     winRate95: winRateInterval(me.wins, games),
-    notes: coachNotes(summary, req.config),
+    notes: isChart(req.config) ? undefined : coachNotes(summary, req.config),
     sample: sampleGame(featured, players, req.opponents.map(houseBot), req.color),
   };
 }

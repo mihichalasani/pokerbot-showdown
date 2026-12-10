@@ -13,11 +13,10 @@ import { api } from "@/lib/client/api";
 import { useConfigSync } from "@/lib/client/useConfigSync";
 import { useEvent } from "@/lib/client/useEvent";
 import { useTestRun } from "@/lib/client/useTestRun";
+import { fitToSwitch } from "@/lib/bot/teamConfig";
 import type { ConfigVersion } from "@/lib/server/configs";
 import { ClockSticker, EventNotes } from "./EventStatus";
-import { PostflopPanel } from "./PostflopPanel";
-import { RulesEditor } from "./RulesEditor";
-import { StartingHands } from "./StartingHands";
+import { BotSettings } from "./BotSettings";
 
 export interface TeamInfo { id: string; name: string; members: string[]; color: string }
 /** How often a builder checks the event. Every laptop polls, so this sets most of event day's Redis use. */
@@ -25,9 +24,11 @@ const BUILDER_POLL_MS = 10_000;
 const time = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
 /** The team's workspace: edit the bot on the left, test it on the right, replays below. */
-export function Builder({ team, initial, done }: { team: TeamInfo; initial: ConfigVersion | null; done: number[] }) {
+export function Builder({ team, initial, done, v2 }: { team: TeamInfo; initial: ConfigVersion | null; done: number[]; v2: boolean }) {
   const router = useRouter();
-  const sync = useConfigSync(initial);
+  const sync = useConfigSync(initial, v2);
+  // Still on a save of the other kind, shown with the starter after the flop until the team saves.
+  const converted = !!initial && fitToSwitch(initial.config, v2).converted && sync.saved?.v === initial.v;
   const test = useTestRun();
   const [opponents, setOpponents] = useState<HouseBot["id"][]>(["tight", "loose", "maniac", "station"]);
   const ev = useEvent(BUILDER_POLL_MS);
@@ -76,15 +77,7 @@ export function Builder({ team, initial, done }: { team: TeamInfo; initial: Conf
               </p>
             )}
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 26 }}>
-            <div style={{ flex: "1 1 380px", minWidth: 0 }}>
-              <StartingHands ranges={config.ranges} onChange={(fn) => update((c) => ({ ...c, ranges: fn(c.ranges) }))} />
-            </div>
-            <div style={{ flex: "1 1 280px", minWidth: 0 }}>
-              <PostflopPanel config={config} update={update} />
-            </div>
-          </div>
-          <RulesEditor rules={config.rules} onChange={(rules) => update((c) => ({ ...c, rules }))} />
+          <BotSettings config={config} update={update} converted={converted} />
         </section>
 
         <aside style={{ flex: "1 1 340px", minWidth: 0, display: "grid", gap: 22 }}>
