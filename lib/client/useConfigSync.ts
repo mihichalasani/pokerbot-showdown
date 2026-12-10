@@ -2,18 +2,22 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type BotConfig, STARTER_CONFIG } from "@/lib/bot/config";
+import { isChart, type TeamConfig } from "@/lib/bot/teamConfig";
 import type { ConfigVersion, VersionMeta } from "@/lib/server/configs";
 import { api } from "./api";
 
 /** How often to check whether a teammate saved on their laptop. */
 const POLL_MS = 15_000;
 
+/** The v1 builder edits slider bots only. With v2 off a chart can't be saved, so this never drops a real save. */
+const sliderConfig = (config: TeamConfig | undefined): BotConfig => (config && !isChart(config) ? config : STARTER_CONFIG);
+
 /**
  * The config being edited, and its sync with the server: save as a new version, spot a newer
  * version from a teammate, and warn before leaving with unsaved changes.
  */
 export function useConfigSync(initial: ConfigVersion | null) {
-  const [config, setConfigState] = useState<BotConfig>(initial?.config ?? STARTER_CONFIG);
+  const [config, setConfigState] = useState<BotConfig>(sliderConfig(initial?.config));
   const [saved, setSaved] = useState<VersionMeta | null>(initial ? { v: initial.v, savedAt: initial.savedAt } : null);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -48,7 +52,7 @@ export function useConfigSync(initial: ConfigVersion | null) {
     const { latest } = await api<{ latest: ConfigVersion | null }>("/api/team");
     if (!latest) return;
     known.current = latest.v;
-    setConfigState(latest.config);
+    setConfigState(sliderConfig(latest.config));
     setSaved({ v: latest.v, savedAt: latest.savedAt });
     setDirty(false);
     setRemote(null);

@@ -1,6 +1,6 @@
 "use client";
 
-import type { BotConfig } from "@/lib/bot/config";
+import type { TeamConfig } from "@/lib/bot/teamConfig";
 import type { ScrimmageSummary } from "@/lib/event";
 import { configHash } from "@/lib/poker/version";
 import { FINAL_GAMES, SCRIMMAGE_GAMES } from "@/lib/sim/formats";
@@ -11,11 +11,11 @@ import { api } from "./api";
 // The two big runs, done on the projector laptop: a scrimmage and the final.
 
 type Run = (contenders: Contender[], seed: string, games: number, featured: boolean) => Promise<PoolResult>;
-interface TeamConfig { id: string; name: string; color: string; v: number; config: BotConfig }
+interface SavedTeam { id: string; name: string; color: string; v: number; config: TeamConfig }
 type Headers = Record<string, string>;
 
-const teamConfigs = async (headers: Headers) => (await api<{ teams: TeamConfig[] }>("/api/gm/configs", { headers })).teams;
-const contenders = (teams: TeamConfig[]) => teams.map((t) => ({ name: t.name, config: t.config }));
+const teamConfigs = async (headers: Headers) => (await api<{ teams: SavedTeam[] }>("/api/gm/configs", { headers })).teams;
+const contenders = (teams: SavedTeam[]) => teams.map((t) => ({ name: t.name, config: t.config }));
 
 /** Every team that has saved a bot plays SCRIMMAGE_GAMES; the standings (never settings) are saved. */
 export async function runScrimmage(headers: Headers, run: Run): Promise<ScrimmageSummary> {
