@@ -16,6 +16,7 @@
   /* Text, display font and tints as their own tokens, so the arcade look (below) can remap them.
      Each equals what the v1 components hard-coded before, so v1 looks the same. */
   --text: #16162b;
+  --accent-text: #234b89; /* numbers that stand out (KTP blue) */
   --display-font: var(--font-display), system-ui, sans-serif;
   --tint-good: #ddf6ea;  /* above average, right answer */
   --tint-bad: #ffe7e1;   /* below average, wrong answer, raise */
@@ -114,6 +115,7 @@ a:hover { color: var(--ink); }
   --fold: #2a2450;
   --blue: var(--plum);
   --text: var(--cream);
+  --accent-text: var(--yellow);
   --muted: #a0a0b8;
   --sun: var(--yellow);
   --mint: #3fd17a;
@@ -149,4 +151,4 @@ a:hover { color: var(--ink); }
 .arcade .navlink { font-family: var(--pixel); border: none !important; border-radius: 0 !important; background: var(--plum) !important; color: var(--cream) !important; box-shadow: 3px 3px 0 var(--ink) !important; }
 .arcade .navlink[aria-current="page"] { background: var(--yellow) !important; color: var(--ink) !important; }
 .arcade :focus-visible { outline-color: var(--yellow); }
-.arcade [aria-checked="true"] .muted { color: #4a3f1a; } /* small print on a picked (yellow) card */
+.arcade [aria-checked="true"] .muted, .arcade a[aria-current="page"] .muted { color: #4a3f1a; } /* small print on a picked (yellow) card */
