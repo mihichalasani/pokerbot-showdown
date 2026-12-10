@@ -40,28 +40,32 @@ export function parseAction(body: unknown): EventAction | null {
   return null;
 }
 
-export async function applyAction(a: EventAction, now: number): Promise<EventState> {
-  const e = await getEvent();
+/** The event after an action, without saving it. */
+export function nextEvent(e: EventState, a: EventAction, now: number): EventState {
   switch (a.type) {
     case "startBuild":
-      return setEvent({ ...e, phase: "build", buildStartedAt: now, buildEndsAt: now + a.minutes * 60_000, lockedAt: null });
+      return { ...e, phase: "build", buildStartedAt: now, buildEndsAt: now + a.minutes * 60_000, lockedAt: null };
     case "extend": {
       // Works during build and after the clock ran out (reopens building).
       const base = Math.max(e.buildEndsAt ?? now, now);
-      return setEvent({ ...e, phase: "build", buildStartedAt: e.buildStartedAt ?? now, buildEndsAt: base + a.minutes * 60_000, lockedAt: null });
+      return { ...e, phase: "build", buildStartedAt: e.buildStartedAt ?? now, buildEndsAt: base + a.minutes * 60_000, lockedAt: null };
     }
     case "lock": {
       // Already locked (the clock ran out, or an earlier Lock)? Keep that moment, so the final's cutoff never moves.
       const cutoff = lockTime(e, now) ?? now;
-      return setEvent({ ...e, phase: "locked", lockedAt: cutoff, buildEndsAt: e.buildEndsAt !== null && e.buildEndsAt < cutoff ? e.buildEndsAt : cutoff });
+      return { ...e, phase: "locked", lockedAt: cutoff, buildEndsAt: e.buildEndsAt !== null && e.buildEndsAt < cutoff ? e.buildEndsAt : cutoff };
     }
     case "phase": {
       const locking = isLocked({ ...e, phase: a.phase }, now);
-      return setEvent({ ...e, phase: a.phase, lockedAt: locking ? lockTime(e, now) ?? now : e.lockedAt });
+      return { ...e, phase: a.phase, lockedAt: locking ? lockTime(e, now) ?? now : e.lockedAt };
     }
     case "reset":
-      return setEvent(INITIAL_EVENT);
+      return INITIAL_EVENT;
   }
+}
+
+export async function applyAction(a: EventAction, now: number): Promise<EventState> {
+  return setEvent(nextEvent(await getEvent(), a, now));
 }
 
 /** Put the event back exactly as a backup has it. The lock lives in this record, so a locked event stays locked. */
