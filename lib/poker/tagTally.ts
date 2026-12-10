@@ -1,5 +1,6 @@
-// Results grouped by the tag a bot attached to its decisions (for v2, the chart square). Each hand
-// counts once, for the last tag the seat used in it, in big blinds so rising blinds don't skew it.
+// Results grouped by the tag a bot attached to its decisions (for v2, the chart square). A hand
+// counts once for every tag the seat used in it (Jerome, Dec 10), so a Draw that turns into
+// something else still gets credit. Results are in big blinds so rising blinds don't skew them.
 
 export interface TagTotals {
   uses: number;
