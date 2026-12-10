@@ -70,9 +70,12 @@ export function EventControls({ ev, headers }: { ev: Ev; headers: Record<string,
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         {btn("Show the final", { type: "phase", phase: "final" }, !data?.finalReady || phase === "final", !!data?.finalReady && phase === "locked")}
-        {btn("Show results", { type: "phase", phase: "results" }, !data?.finalReady || phase === "results", false, RESULTS_CONFIRM)}
         <span style={{ flexGrow: 1 }} />
         {btn("Reset event", { type: "reset" }, false, false, "Reset the event? This clears the clock, scrimmages and the final. Teams and their bots stay.")}
+      </div>
+      {/* A row of its own, away from Show the final, so a mis-click mid-show can't reveal the winner (Jerome, Dec 10). */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        {btn("Show results", { type: "phase", phase: "results" }, !data?.finalReady || phase === "results", false, RESULTS_CONFIRM)}
       </div>
       {!minutesOk && <p role="alert" className="error" style={{ margin: 0 }}>Enter {MIN_BUILD_MINUTES} to {MAX_BUILD_MINUTES} minutes.</p>}
       {error && <p role="alert" className="error" style={{ margin: 0 }}>{error}</p>}
