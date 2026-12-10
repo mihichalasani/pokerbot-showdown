@@ -149,3 +149,4 @@ a:hover { color: var(--ink); }
 .arcade .navlink { font-family: var(--pixel); border: none !important; border-radius: 0 !important; background: var(--plum) !important; color: var(--cream) !important; box-shadow: 3px 3px 0 var(--ink) !important; }
 .arcade .navlink[aria-current="page"] { background: var(--yellow) !important; color: var(--ink) !important; }
 .arcade :focus-visible { outline-color: var(--yellow); }
+.arcade [aria-checked="true"] .muted { color: #4a3f1a; } /* small print on a picked (yellow) card */
