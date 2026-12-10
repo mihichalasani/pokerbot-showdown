@@ -33,14 +33,14 @@ function Square({ stats }: { stats: ChartCellStats }) {
   );
 }
 
-/** What each chart square won or lost per time used in the practice run, in big blinds. */
+/** The average result of the hands where each chart square was used, in big blinds (Jerome's wording, Dec 10). */
 export function SquareResults({ squares }: { squares: ChartCellStats[] }) {
   const find = (category: string, situation: string) =>
     squares.find((stats) => stats.square.category === category && stats.square.situation === situation)!;
   return (
     <section className="panel" aria-labelledby="squares-h" style={{ padding: 20, display: "grid", gap: 10 }}>
       <h2 id="squares-h" style={{ fontSize: 22 }}>Your chart squares</h2>
-      <p className="muted" style={{ margin: 0, fontSize: 14 }}>Chips won or lost each time a square was used, in big blinds.</p>
+      <p className="muted" style={{ margin: 0, fontSize: 14 }}>Average chips won or lost in hands where this square was used, in big blinds.</p>
       <div style={{ overflowX: "auto" }}>
         <table style={{ borderCollapse: "collapse", width: "100%" }}>
           <thead>
@@ -61,6 +61,7 @@ export function SquareResults({ squares }: { squares: ChartCellStats[] }) {
           </tbody>
         </table>
       </div>
+      <p className="muted" style={{ margin: 0, fontSize: 13 }}>A hand can use several squares, so these don&apos;t add up to your total.</p>
     </section>
   );
 }
