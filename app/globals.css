@@ -152,3 +152,14 @@ a:hover { color: var(--ink); }
 .arcade .navlink[aria-current="page"] { background: var(--yellow) !important; color: var(--ink) !important; }
 .arcade :focus-visible { outline-color: var(--yellow); }
 .arcade [aria-checked="true"] .muted, .arcade a[aria-current="page"] .muted { color: #4a3f1a; } /* small print on a picked (yellow) card */
+
+/* Printed join code slips stay black on white in either look: no dark ink wasted, codes easy to read. */
+@media print {
+  .arcade {
+    --paper: #fff; --sky: #fff; --fold: #f1f3fa; --blue: #234b89; --text: #16162b; --muted: #4a4f6e;
+    --accent-text: #234b89; --display-font: var(--font-display), system-ui, sans-serif;
+    background: #fff; color: #16162b;
+  }
+  .arcade .panel { background: #fff; color: #16162b; box-shadow: none; }
+  .arcade h1, .arcade h2, .arcade h3 { color: #16162b; }
+}

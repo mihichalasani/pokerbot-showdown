@@ -3,7 +3,8 @@
 // Run: node audit/screens/shots.mjs pages.json out-dir
 // pages.json: [{ "name": "screen-build", "url": "http://localhost:3200/screen", "gmKey": "gm", "code": "ABC123", "wait": 2500 }]
 // Optional: "before" (JavaScript run in the page, like clicking a button), "settle" (ms to wait after it)
-// and "scrollTo" (a CSS selector scrolled to the top of the window before the shot).
+// "scrollTo" (a CSS selector scrolled to the top of the window before the shot) and "media" ("print"
+// shows the page as it prints).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { launch } from "./cdp.mjs";
@@ -34,6 +35,7 @@ for (const page of pages) {
   const shots = [];
   for (const [width, height] of SIZES) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    await send("Emulation.setEmulatedMedia", { media: page.media ?? "" });
     await send("Page.navigate", { url: page.url });
     await new Promise((resolve) => setTimeout(resolve, page.wait ?? 2500));
     if (page.before) await evaluate(page.before);

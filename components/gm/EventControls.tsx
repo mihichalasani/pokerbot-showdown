@@ -55,7 +55,7 @@ export function EventControls({ ev, headers }: { ev: Ev; headers: Record<string,
     <section className="panel" aria-labelledby="event-h" style={{ padding: 20, display: "grid", gap: 14 }}>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: 14 }}>
         <h2 id="event-h" style={{ fontSize: 22 }}>Event</h2>
-        <span role="status" style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 28 }}>{status}</span>
+        <span role="status" style={{ fontFamily: "var(--display-font)", fontWeight: 800, fontSize: 28 }}>{status}</span>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         {btn("Setup", reopening({ type: "phase", phase: "setup" }), phase === "setup", false, reopenConfirm)}
