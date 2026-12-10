@@ -18,6 +18,7 @@ export function SnackBuildView({ ev, headers }: { ev: Ev; headers: Record<string
   const { data, now } = ev;
   const { running, done, total, nextAt, endsAt } = useAutoScrimmage(ev, headers);
   const scrimmage = data?.scrimmage;
+  const looks = new Map((data?.teams ?? []).map((team) => [team.id, team.look]));
   const rates = scrimmage ? scrimmageRates(scrimmage.standings, scrimmage.games) : [];
   return (
     <ArcadeScreen style={{ padding: "28px 36px", display: "flex", gap: 32 }}>
@@ -38,7 +39,7 @@ export function SnackBuildView({ ev, headers }: { ev: Ev; headers: Record<string
           return (
             <div key={team.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "2px 6px", background: index === 0 ? ARCADE.plum : "transparent", color: index === 0 ? ARCADE.yellow : ARCADE.cream }}>
               <span style={{ width: 22, fontSize: 20, fontWeight: 700 }}>{index + 1}</span>
-              <SnackSprite color={team.color} pixel={2} label={`${team.name}'s snack`} />
+              <SnackSprite color={team.color} look={looks.get(team.id)} pixel={2} label={`${team.name}'s snack`} />
               <span style={{ flexGrow: 1, minWidth: 0, fontSize: 21, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{team.name}</span>
               <span style={{ display: "grid", justifyItems: "end", lineHeight: 1.1 }}>
                 <span style={{ fontSize: 25, fontWeight: 700 }}>{range.winRate}%</span>

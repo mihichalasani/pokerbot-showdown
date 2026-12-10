@@ -1,12 +1,9 @@
 // The Snack Squad pixel character, ported from docs/design/snack-squad/Sprite.dc.html.
 // Builds a 20x20 grid of colors (null = see-through). Pure, so it's easy to test and cache.
 
-export type Snack = "dumpling" | "toast" | "donut" | "onigiri" | "taco" | "boba" | "cookie" | "sushi";
-export type Face = "dots" | "happy" | "shades" | "sleepy";
-export type Hat = "none" | "visor" | "crown" | "cowboy" | "beanie" | "chef";
-export type Extra = "none" | "bowtie" | "chain" | "cards";
-export interface Look { snack: Snack; flavor: 0 | 1 | 2; face: Face; hat: Hat; extra: Extra }
+import type { Look, Snack } from "@/lib/snackLook";
 
+export type { Look } from "@/lib/snackLook";
 export const GRID_SIZE = 20;
 const INK = "#0b0914", WHITE = "#ffffff", YELLOW = "#ffd93d", RED = "#d6463c", PINK = "#ff8fb3", BROWN = "#8f5a35", GREEN = "#3fd17a", DARK_BROWN = "#5e3a1f";
 

@@ -1,3 +1,4 @@
+import type { Look } from "@/lib/snackLook";
 import type { Frame, SeatView } from "@/lib/replay/frames";
 import { ARCADE } from "./arcade";
 import { PixelCard } from "./PixelCard";
@@ -33,13 +34,13 @@ const place = (seat: number, seats: number, scale = 1) => {
   return { x: CX + SEAT_RX * scale * Math.cos(angle), y: CY + SEAT_RY * scale * Math.sin(angle) };
 };
 
-function Seat({ seat, name, color, acting, dealer }: { seat: SeatView; name: string; color: string; acting: boolean; dealer: boolean }) {
+function Seat({ seat, name, color, look, acting, dealer }: { seat: SeatView; name: string; color: string; look?: Look; acting: boolean; dealer: boolean }) {
   const won = !!seat.won;
   const tag = won ? `+${seat.won}` : seat.shown ?? seat.tag;
   const highlight = acting || won;
   return (
     <div style={{ width: SEAT_W, display: "flex", alignItems: "flex-end", gap: 6, opacity: !seat.inHand || (seat.folded && !won) ? 0.5 : 1 }}>
-      <SnackSprite color={color} pixel={3} bob={acting} label={`${name}'s snack`} />
+      <SnackSprite color={color} look={look} pixel={3} bob={acting} label={`${name}'s snack`} />
       <div style={{ minWidth: 0, flexGrow: 1, display: "grid", gap: 3 }}>
         {tag && seat.inHand && (
           <span style={{ justifySelf: "start", maxWidth: "100%", padding: "1px 6px", background: won ? ARCADE.yellow : ARCADE.cream, color: ARCADE.ink, fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", boxShadow: `2px 2px 0 ${ARCADE.ink}` }}>
@@ -58,7 +59,7 @@ function Seat({ seat, name, color, acting, dealer }: { seat: SeatView; name: str
   );
 }
 
-export function SnackTable({ frame, names, colors }: { frame: Frame; names: string[]; colors: string[] }) {
+export function SnackTable({ frame, names, colors, looks }: { frame: Frame; names: string[]; colors: string[]; looks: (Look | undefined)[] }) {
   const seats = frame.seats.length;
   return (
     <div style={{ position: "relative", width: W, height: H, flexShrink: 0 }}>
@@ -83,7 +84,7 @@ export function SnackTable({ frame, names, colors }: { frame: Frame; names: stri
               </span>
             )}
             <div style={{ position: "absolute", left: spot.x, top: spot.y, transform: "translate(-50%, -50%)" }}>
-              <Seat seat={seat} name={names[index]} color={colors[index]} acting={frame.actor === index} dealer={frame.button === index} />
+              <Seat seat={seat} name={names[index]} color={colors[index]} look={looks[index]} acting={frame.actor === index} dealer={frame.button === index} />
             </div>
           </div>
         );

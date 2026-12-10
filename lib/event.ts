@@ -1,6 +1,8 @@
 // Event phases, shared by server and browser. The server owns the phase and the build clock;
 // every screen derives what to show from these, so nobody's laptop clock can unlock anything.
 
+import type { Look } from "./snackLook";
+
 export const PHASES = ["setup", "learn", "build", "locked", "final", "results"] as const;
 export type Phase = (typeof PHASES)[number];
 
@@ -67,7 +69,7 @@ export interface PublicEvent {
   phase: Phase;
   locked: boolean;
   now: number; // server time, so browsers can correct their own clocks
-  teams: { id: string; name: string; color: string }[];
+  teams: { id: string; name: string; color: string; look?: Look }[]; // look only once a team picked its snack
   scrimmage: ScrimmageSummary | null;
   finalReady: boolean;
   finalAt: number | null; // changes if the GM re-runs the final, so screens know to reload it
