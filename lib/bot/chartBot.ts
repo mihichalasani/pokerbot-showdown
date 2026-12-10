@@ -1,18 +1,12 @@
 import type { Action, Bot, Decision, View } from "../poker/types";
 import { chartCategory } from "./chartCategory";
-import type { ChartConfig, PostflopAction, PostflopCategory, PostflopSituation } from "./chartConfig";
+import type { ChartConfig, PostflopAction, PostflopSituation } from "./chartConfig";
 import { chartRaiseTo, chartSituation } from "./chartSituation";
 import { decide, preflop } from "./configBot";
+import { CATEGORY_WORDS, SITUATION_WORDS } from "./chartWords";
 
 // The v2 team bot. Before the flop it reads the starting-hands grid, like the v1 bot. After the
 // flop it sorts its hand and the betting into one chart square and does what that square says.
-
-export const CATEGORY_WORDS: Record<PostflopCategory, string> = {
-  monster: "Monster", strong: "Strong", medium: "Medium", draw: "Draw", nothing: "Nothing",
-};
-export const SITUATION_WORDS: Record<PostflopSituation, string> = {
-  "checked-to": "checked to you", "small-bet": "facing a small bet", "big-bet": "facing a big bet",
-};
 
 function actionWords(action: PostflopAction, situation: PostflopSituation): string {
   const verb = situation === "checked-to" ? "bet" : "raise";
