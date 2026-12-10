@@ -7,12 +7,14 @@ import { TopBar } from "@/components/TopBar";
 import { LESSON_CONTENT } from "@/content/lessons";
 import { api } from "@/lib/client/api";
 import { lessonsFor } from "@/lib/lessons";
+import type { Look } from "@/lib/snackLook";
 import { LessonList } from "./LessonList";
 
-interface Props { n: number; team: { name: string; color: string }; done: number[]; v2: boolean }
+/** `snack` is set with v2 on (null until the team picks) and puts the page in the arcade look. */
+interface Props { n: number; team: { name: string; color: string }; done: number[]; v2: boolean; snack?: Look | null }
 
 /** One lesson: short visual sections, then a check. Lessons are optional; finishing one just gets a check mark. */
-export function LessonPage({ n, team, done: initial, v2 }: Props) {
+export function LessonPage({ n, team, done: initial, v2, snack }: Props) {
   const lessons = lessonsFor(v2);
   const [done, setDone] = useState(initial);
   const [error, setError] = useState("");
@@ -31,8 +33,9 @@ export function LessonPage({ n, team, done: initial, v2 }: Props) {
   }
 
   return (
+    <div className={snack === undefined ? undefined : "arcade"}>
     <main className="page">
-      <TopBar team={team}><NavLinks current="learn" done={done.length} v2={v2} /></TopBar>
+      <TopBar team={team} snack={snack}><NavLinks current="learn" done={done.length} v2={v2} /></TopBar>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 22, alignItems: "flex-start" }}>
         <article className="panel" style={{ flex: "999 1 600px", minWidth: 0, padding: "24px 26px", display: "grid", gap: 20 }}>
           <header style={{ display: "grid", gap: 8 }}>
@@ -66,5 +69,6 @@ export function LessonPage({ n, team, done: initial, v2 }: Props) {
         </aside>
       </div>
     </main>
+    </div>
   );
 }
