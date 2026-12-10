@@ -34,12 +34,27 @@ function randomChart(index: number): ChartConfig {
   return { ...STARTER_CHART, postflop, shortStackBB: pick(SHORT_STACK_CHOICES, rng) };
 }
 
-/** Win rate of one chart over the same seeded games as every other chart. */
-function winRate(entry: Entry, games: number): number {
+// 1.96 standard errors either side covers 95% of the luck in a win rate.
+const Z_95 = 1.96;
+
+/** 1 for each game the chart won, 0 otherwise, over the same seeded games as every other chart. */
+function gameWins(entry: Entry, games: number): number[] {
   const contenders = [entry, ...HOUSE_BOTS.map(({ name, config }) => ({ name, config }))];
   const series = runSeries(contenders, { games, seed: SEED });
-  return series.standings.find((standing) => standing.index === 0)!.wins / games;
+  return series.places[0].map((place) => (place === 1 ? 1 : 0));
 }
+
+const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+
+/** Margin of error (95%) of an average of per-game values. */
+function marginOfError(values: number[]): number {
+  const average = mean(values);
+  const variance = values.reduce((sum, value) => sum + (value - average) ** 2, 0) / (values.length - 1);
+  return Z_95 * Math.sqrt(variance / values.length);
+}
+
+/** Game by game difference in wins. Both charts played the same decks, so luck shared by both cancels out. */
+const differences = (first: number[], second: number[]) => first.map((win, game) => win - second[game]);
 
 /** Share of random charts this win rate beats. A tie counts as half. */
 const shareBeaten = (rate: number, randomRates: number[]) =>
@@ -55,21 +70,21 @@ function gamesFromArgs(): number {
   return games;
 }
 
-async function runAll(entries: Entry[], games: number): Promise<number[]> {
+async function runAll(entries: Entry[], games: number): Promise<number[][]> {
   const workers = Math.max(1, availableParallelism() - 1);
   const batches: number[][] = Array.from({ length: workers }, () => []);
   entries.forEach((_, index) => batches[index % workers].push(index));
-  const rates = new Array<number>(entries.length);
+  const wins = new Array<number[]>(entries.length);
   await Promise.all(batches.filter((batch) => batch.length).map((batch) => new Promise<void>((resolve, reject) => {
     const job: WorkerJob = { entries: batch.map((index) => entries[index]), games };
     const worker = new Worker(__filename, { workerData: job });
-    worker.once("message", (results: number[]) => {
-      batch.forEach((index, position) => { rates[index] = results[position]; });
+    worker.once("message", (results: number[][]) => {
+      batch.forEach((index, position) => { wins[index] = results[position]; });
       void worker.terminate().then(() => resolve());
     });
     worker.once("error", reject);
   })));
-  return rates;
+  return wins;
 }
 
 async function main() {
@@ -77,19 +92,27 @@ async function main() {
   const randoms = Array.from({ length: RANDOM_CHARTS }, (_, index) => ({ name: `Random ${index + 1}`, config: randomChart(index) }));
   const informed = [...LESSON_CHARTS, { name: "Starter", config: STARTER_CHART }];
   const started = performance.now();
-  const rates = await runAll([...informed, ...randoms], games);
+  const wins = await runAll([...informed, ...randoms], games);
+  const rates = wins.map(mean);
   const randomRates = rates.slice(informed.length);
   const sorted = [...randomRates].sort((a, b) => a - b);
 
   console.log(`${games.toLocaleString()} games per chart vs the 4 house bots, ${RANDOM_CHARTS} random charts, ${((performance.now() - started) / 1000).toFixed(0)} s`);
   console.log(`Random charts: median ${pct(sorted[Math.floor(sorted.length / 2)])} wins, best ${pct(sorted.at(-1)!)}, 95th percentile ${pct(sorted[Math.floor(sorted.length * 0.95)])}`);
+  const withMargin = (index: number) => `${(rates[index] * 100).toFixed(1)}% ± ${(marginOfError(wins[index]) * 100).toFixed(1)}`;
   const lessonShares = LESSON_CHARTS.map((chart, index) => {
     const share = shareBeaten(rates[index], randomRates);
-    console.log(`  ${chart.name.padEnd(14)} wins ${pct(rates[index]).padStart(4)}, beats ${pct(share)} of random charts`);
+    console.log(`  ${chart.name.padEnd(14)} wins ${withMargin(index)}, beats ${pct(share)} of random charts`);
     return share;
   });
   const starterIndex = informed.length - 1;
-  console.log(`  ${"Starter".padEnd(14)} wins ${pct(rates[starterIndex]).padStart(4)}, beats ${pct(shareBeaten(rates[starterIndex], randomRates))} (not part of the pass)`);
+  console.log(`  ${"Starter".padEnd(14)} wins ${withMargin(starterIndex)}, beats ${pct(shareBeaten(rates[starterIndex], randomRates))} (not part of the pass)`);
+
+  const bestLesson = LESSON_CHARTS.reduce((best, _, index) => (rates[index] > rates[best] ? index : best), 0);
+  const gap = differences(wins[bestLesson], wins[starterIndex]);
+  const gapMargin = marginOfError(gap);
+  const clear = mean(gap) > gapMargin;
+  console.log(`Best lesson chart (${LESSON_CHARTS[bestLesson].name}) vs starter: ${(mean(gap) * 100).toFixed(1)} ± ${(gapMargin * 100).toFixed(1)} points, ${clear ? "a clear win" : "NOT a clear win: the lesson advice may need fixing"}`);
 
   const average = lessonShares.reduce((sum, share) => sum + share, 0) / lessonShares.length;
   const worst = Math.min(...lessonShares);
@@ -105,5 +128,5 @@ if (isMainThread) {
   });
 } else {
   const job = workerData as WorkerJob;
-  parentPort?.postMessage(job.entries.map((entry) => winRate(entry, job.games)));
+  parentPort?.postMessage(job.entries.map((entry) => gameWins(entry, job.games)));
 }
