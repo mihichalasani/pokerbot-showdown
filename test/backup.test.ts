@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GET as download, POST as upload } from "../app/api/gm/backup/route";
+import { STARTER_CHART } from "../lib/bot/chartStarter";
 import { STARTER_CONFIG } from "../lib/bot/config";
 import { isLocked } from "../lib/event";
 import { type Backup, exportBackup } from "../lib/server/backup";
@@ -30,6 +31,7 @@ test("export, wipe, import: same teams, codes, bots, lessons and locked event (m
   await saveConfig(first.id, STARTER_CONFIG);
   await saveConfig(first.id, { ...STARTER_CONFIG, bluff: 0.3 });
   await saveConfig(second.id, STARTER_CONFIG);
+  await saveConfig(second.id, { ...STARTER_CHART, shortStackBB: 20 });
   await markDone(first.id, 1);
   await applyAction({ type: "startBuild", minutes: 60 }, 1_000);
   await applyAction({ type: "lock" }, 30 * 60_000);
@@ -45,6 +47,7 @@ test("export, wipe, import: same teams, codes, bots, lessons and locked event (m
   assert.equal((await teamByCode(first.code))?.id, first.id, "teams log in with the same join codes");
   assert.ok(isLocked(await getEvent(), Date.now()), "a locked event stays locked");
   assert.equal((await exportVersions(first.id)).versions[0].v, 2, "version numbers carry over");
+  assert.deepEqual((await exportVersions(second.id)).versions[0].config, { ...STARTER_CHART, shortStackBB: 20 }, "a chart bot comes back as the same chart");
 
   await upload(request("POST", file));
   assert.deepEqual(await serverState(), before, "importing the same file twice gives the same state");
